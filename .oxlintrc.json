@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "promise", "vitest"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "options": {
+    "typeAware": true,
+    "typeCheck": true,
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "unicorn/filename-case": ["error", { "case": "kebabCase" }],
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    "no-restricted-globals": ["error", { "name": "Date", "message": "Use the helpers in @/lib/date (dayjs)." }],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          { "name": "dayjs", "message": "Use the helpers in @/lib/date." },
+          { "name": "framer-motion", "message": "Use the motion package." }
+        ],
+        "patterns": [{ "group": ["dayjs/*"], "message": "Use the helpers in @/lib/date." }]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/lib/date.ts"],
+      "rules": { "no-restricted-imports": "off" }
+    }
+  ],
+  "ignorePatterns": ["dist", ".astro", ".cloudflare"]
+}

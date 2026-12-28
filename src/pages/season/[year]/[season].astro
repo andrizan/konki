@@ -1,0 +1,12 @@
+---
+import { loadSeason } from '@/features/season/load-season'
+import SeasonPage from '@/features/season/season-page.astro'
+import { parseSeason } from '@/lib/season'
+
+const season = parseSeason(Astro.params.year, Astro.params.season)
+if (!season) return Astro.rewrite('/404')
+
+const anime = await loadSeason(Astro, season)
+---
+
+<SeasonPage season={season} anime={anime} />

@@ -1,0 +1,23 @@
+---
+import { Contrast } from 'lucide-react'
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  class="grid size-control place-items-center rounded-full border border-band-line hover:bg-tab-hover"
+>
+  <Contrast aria-hidden="true" size={20} />
+  <span class="sr-only dark:hidden">Use dark theme</span>
+  <span class="sr-only hidden dark:block">Use light theme</span>
+</button>
+
+<script>
+  import { applyStoredTheme, STORAGE_KEY, toggleTheme } from './theme'
+
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', toggleTheme)
+  // Keep other open tabs in sync.
+  window.addEventListener('storage', ({ key }) => {
+    if (key === STORAGE_KEY) applyStoredTheme()
+  })
+</script>

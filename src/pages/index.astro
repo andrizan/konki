@@ -1,0 +1,10 @@
+---
+import { loadSeason } from '@/features/season/load-season'
+import SeasonPage from '@/features/season/season-page.astro'
+import { currentSeason } from '@/lib/season'
+
+const season = currentSeason()
+const anime = await loadSeason(Astro, season)
+---
+
+<SeasonPage season={season} anime={anime} />

@@ -1,0 +1,77 @@
+import { addDays, startOfDay } from '@/lib/date'
+
+import { anilist, pages } from './client'
+import { type Cover, COVER_FIELDS, type CoverImage, toCover } from './cover'
+
+export type Airing = {
+  id: number
+  malId: number | null
+  title: string
+  cover: Cover
+  airsAt: number
+  /** First and last episode released together. Equal when there is only one. */
+  firstEpisode: number
+  lastEpisode: number
+  totalEpisodes: number | null
+}
+
+export type AiringSchedule = {
+  airingAt: number
+  episode: number
+  media: {
+    id: number
+    idMal: number | null
+    isAdult: boolean
+    episodes: number | null
+    title: { romaji: string }
+    coverImage: CoverImage
+  }
+}
+
+const HOUR = 3600
+
+const QUERY = `query ($from: Int, $to: Int) {
+  ${pages(5, 'airingSchedules(airingAt_greater: $from, airingAt_lesser: $to, sort: TIME) { ...airing }')}
+}
+fragment airing on AiringSchedule {
+  airingAt
+  episode
+  media { id idMal isAdult episodes title { romaji } ${COVER_FIELDS} }
+}`
+
+/** Merges episodes released at the same moment, such as a full season dropped on a streaming service. */
+export function toAirings(schedules: AiringSchedule[]): Airing[] {
+  const airings = new Map<string, Airing>()
+  for (const { airingAt, episode, media } of schedules) {
+    if (media.isAdult) continue
+    const key = `${media.id}-${airingAt}`
+    const known = airings.get(key)
+    if (known) {
+      known.firstEpisode = Math.min(known.firstEpisode, episode)
+      known.lastEpisode = Math.max(known.lastEpisode, episode)
+      continue
+    }
+    airings.set(key, {
+      id: media.id,
+      malId: media.idMal,
+      title: media.title.romaji,
+      cover: toCover(media.coverImage),
+      airsAt: airingAt,
+      firstEpisode: episode,
+      lastEpisode: episode,
+      totalEpisodes: media.episodes,
+    })
+  }
+  return [...airings.values()]
+}
+
+/**
+ * One week of air times. The range is widened (UTC+14 to UTC-12) so a single cached result works for visitors in any
+ * time zone.
+ */
+export async function fetchAiringWeek(monday: string, signal?: AbortSignal): Promise<Airing[]> {
+  const from = startOfDay(monday) - 14 * HOUR - 1
+  const to = startOfDay(addDays(monday, 7)) + 12 * HOUR
+  const data = await anilist<Record<string, { airingSchedules: AiringSchedule[] }>>(QUERY, { from, to }, signal)
+  return toAirings(Object.values(data).flatMap(({ airingSchedules }) => airingSchedules))
+}

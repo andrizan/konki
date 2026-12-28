@@ -1,0 +1,26 @@
+---
+import type { SeasonId } from '@/lib/season'
+
+type Props = { season: SeasonId }
+
+const { season } = Astro.props
+
+// One quarter of the ring per season, clockwise from the top. The current season is solid.
+const QUARTERS: Record<SeasonId, string> = {
+  winter: 'M34.3 13.1A19 19 0 0 1 50.9 29.7',
+  spring: 'M50.9 34.3A19 19 0 0 1 34.3 50.9',
+  summer: 'M29.7 50.9A19 19 0 0 1 13.1 34.3',
+  fall: 'M13.1 29.7A19 19 0 0 1 29.7 13.1',
+}
+---
+
+<a href="/" class="inline-flex min-h-control items-center gap-3 font-display text-[1.375rem] leading-none">
+  <svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true" class="shrink-0">
+    <rect width="64" height="64" rx="15" class="fill-on-band"></rect>
+    {Object.entries(QUARTERS).map(([id, path]) => (
+      <path d={path} fill="none" stroke-width="7" stroke-opacity={id === season ? 1 : 0.4} class="stroke-band" />
+    ))}
+    <path d="M27 23.5L41 32L27 40.5Z" stroke-width="2" stroke-linejoin="round" class="fill-band stroke-band"></path>
+  </svg>
+  Konki
+</a>

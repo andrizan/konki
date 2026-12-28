@@ -1,0 +1,56 @@
+---
+import Band from '@/components/layout/band.astro'
+import { content, gutter } from '@/components/ui/styles'
+import Layout from '@/layouts/layout.astro'
+import type { Anime } from '@/lib/anilist/season-anime'
+import { seasonInfo, seasonLabel, seasonPath } from '@/lib/season'
+import type { SeasonRef } from '@/lib/season'
+import { breadcrumbJsonLd, websiteJsonLd } from '@/lib/seo'
+
+import { readListParams } from './list'
+import SeasonTabs from './season-tabs.astro'
+import { SeasonView } from './season-view'
+
+type Props = {
+  season: SeasonRef
+  /** Null when the server could not reach AniList. */
+  anime: Anime[] | null
+}
+
+const { season, anime } = Astro.props
+const home = new URL('/', Astro.site)
+const isHome = Astro.url.pathname === '/'
+
+const label = seasonLabel(season)
+const { name, kanji, months } = seasonInfo(season.season)
+const { query, page } = readListParams(Astro.url.searchParams)
+const pageSuffix = page > 1 ? `, page ${page}` : ''
+
+const title = isHome
+  ? `Konki: ${label} anime and weekly airing calendar${pageSuffix}`
+  : `${label} anime: release dates and studios${pageSuffix} | Konki`
+const description = `${anime?.length ? `All ${anime.length} anime` : 'Anime'} of ${label} (${months}) with release dates, episodes, studios, and genres, most popular first.`
+const canonical = page > 1 ? `${Astro.url.pathname}?page=${page}` : Astro.url.pathname
+const jsonLd = isHome
+  ? websiteJsonLd(home)
+  : breadcrumbJsonLd(home, { name: `${label} anime`, url: new URL(seasonPath(season), Astro.site) })
+---
+
+<Layout
+  title={title}
+  description={description}
+  season={season.season}
+  image={season.season}
+  canonical={canonical}
+  noindex={query !== ''}
+  jsonLd={jsonLd}
+>
+  <Band slot="band" season={season.season} title={[name, String(season.year)]} kanji={kanji}>
+    <SeasonTabs current={season} />
+  </Band>
+  <div class:list={['pt-7 pb-10', gutter]}>
+    <div class={content}>
+      <SeasonView client:load season={season} initialAnime={anime} search={Astro.url.search} />
+    </div>
+  </div>
+</Layout>

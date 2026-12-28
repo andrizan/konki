@@ -1,0 +1,5 @@
+/*
+ * Display font for the large kanji, split into about 120 small subsets. Browsers only download the subsets a page uses.
+ * Do not switch to japanese.css: that one is a single 900 KB file.
+ */
+@import '@fontsource/dela-gothic-one/index.css';

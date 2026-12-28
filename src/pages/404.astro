@@ -1,0 +1,20 @@
+---
+import Band from '@/components/layout/band.astro'
+import { button, content, gutter } from '@/components/ui/styles'
+import Layout from '@/layouts/layout.astro'
+import { currentSeason, seasonInfo } from '@/lib/season'
+
+const { season } = currentSeason()
+---
+
+<Layout title="Page not found | Konki" description="This page does not exist." season={season} image={season} noindex>
+  <Band slot="band" season={season} title={['Page', 'not found']} kanji={seasonInfo(season).kanji} />
+  <div class:list={['py-10', gutter]}>
+    <div class:list={[content, 'flex flex-col items-start gap-5']}>
+      <p>There is nothing at this address. The season or year may be out of range.</p>
+      <a href="/" class={button}>
+        See this season
+      </a>
+    </div>
+  </div>
+</Layout>

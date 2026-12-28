@@ -1,0 +1,101 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+/* Konki design tokens. The second value in light-dark() is the dark theme. */
+@theme {
+  --color-*: initial;
+  --color-bg: light-dark(#f2f4f7, #12141a);
+  --color-card: light-dark(#ffffff, #1e222c);
+  --color-ink: light-dark(#14161c, #eef0f4);
+  --color-mute: light-dark(#565d6b, #a2a8b5);
+  --color-line: light-dark(#d8dce4, #2f3541);
+  --color-on-band: #ffffff;
+  --color-on-band-ink: #14161c;
+  --color-band-line: rgb(255 255 255 / 0.6);
+  --color-band-kanji: rgb(255 255 255 / 0.2);
+  --color-tab-rest: rgb(0 0 0 / 0.18);
+  --color-tab-hover: rgb(255 255 255 / 0.14);
+  --color-tab-active: light-dark(#f2f4f7, #eef0f4);
+  --color-tab-active-ink: #14161c;
+  --color-cover-empty: #b9c0cc;
+  --color-skeleton: light-dark(#d8dce4, #2f3541);
+
+  --font-display: 'Dela Gothic One', 'Zen Kaku Gothic New', sans-serif;
+  --font-text: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+
+  --text-meta: 0.8125rem;
+  --text-cell: 0.9375rem;
+  --text-hero: clamp(2.5rem, 13cqw, 8.5rem);
+  --text-kanji: min(22cqw, 19.5rem);
+
+  --radius-control: 0.625rem;
+  --radius-cover: 0.375rem;
+
+  /* 44px: height of every control and the minimum touch target. */
+  --spacing-control: 2.75rem;
+
+  /* Layout breakpoint (760px), used as @wide: and measured on the container, not the viewport. */
+  --container-wide: 47.5rem;
+  --container-content: 82rem;
+}
+
+/* `dark:` follows the resolved scheme: the override if there is one, otherwise the system setting. */
+@custom-variant dark {
+  :root:has(> head > meta[name='color-scheme'][content='dark']) & {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) & {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --color-band: var(--band);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    scrollbar-gutter: stable;
+
+    /* The theme toggle edits <meta name="color-scheme">, see components/theme. */
+    &:has(> head > meta[name='color-scheme'][content='dark']) {
+      color-scheme: dark;
+    }
+    &:has(> head > meta[name='color-scheme'][content='light']) {
+      color-scheme: light;
+    }
+  }
+
+  body {
+    @apply @container bg-bg font-text font-medium text-ink;
+  }
+
+  /* The band takes the colour of the season being shown. */
+  [data-season='winter'] {
+    --band: light-dark(#1d4fa3, #183f82);
+  }
+  [data-season='spring'] {
+    --band: light-dark(#b0286c, #8a1f55);
+  }
+  [data-season='summer'] {
+    --band: light-dark(#0a6b4e, #08543d);
+  }
+  [data-season='fall'] {
+    --band: light-dark(#b5390a, #8f2e0a);
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-3 outline-ink;
+  }
+  .bg-band :focus-visible {
+    @apply outline-on-band;
+  }
+
+  button,
+  select {
+    @apply cursor-pointer;
+  }
+}

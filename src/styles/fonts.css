@@ -1,0 +1,7 @@
+/* Latin only. The Japanese subsets live in fonts-japanese.css and load later. */
+@import '@fontsource/dela-gothic-one/latin.css';
+@import '@fontsource/dela-gothic-one/latin-ext.css';
+@import '@fontsource/zen-kaku-gothic-new/latin-500.css';
+@import '@fontsource/zen-kaku-gothic-new/latin-700.css';
+@import '@fontsource/zen-kaku-gothic-new/latin-ext-500.css';
+@import '@fontsource/zen-kaku-gothic-new/latin-ext-700.css';

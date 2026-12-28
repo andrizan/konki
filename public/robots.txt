@@ -12,3 +12,5 @@ Disallow: /
 
 User-agent: *
 Disallow:
+
+Sitemap: https://konki.andrizan.com/sitemap.xml

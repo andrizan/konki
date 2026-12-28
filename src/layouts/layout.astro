@@ -1,0 +1,75 @@
+---
+import '@/styles/global.css'
+import displayFont from '@fontsource/dela-gothic-one/files/dela-gothic-one-latin-400-normal.woff2?url'
+import textFont from '@fontsource/zen-kaku-gothic-new/files/zen-kaku-gothic-new-latin-500-normal.woff2?url'
+
+import Footer from '@/components/layout/footer.astro'
+import ThemeScript from '@/components/theme/theme-script.astro'
+import type { SeasonId } from '@/lib/season'
+import { serializeJsonLd } from '@/lib/seo'
+import type { JsonLd } from '@/lib/seo'
+
+import japaneseFonts from '@/styles/fonts-japanese.css?url'
+
+type Props = {
+  title: string
+  description: string
+  /** Sets the band colour. */
+  season: SeasonId
+  /** File name in public/og, without extension. */
+  image: string
+  /** Address search engines should index. Defaults to the current path without its query string. */
+  canonical?: string
+  noindex?: boolean
+  jsonLd?: JsonLd
+}
+
+const { title, description, season, image, canonical = Astro.url.pathname, noindex = false, jsonLd } = Astro.props
+
+const url = new URL(canonical, Astro.site)
+const imageUrl = new URL(`/og/${image}.png`, Astro.site)
+---
+
+<!doctype html>
+<html lang="en" data-season={season}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeScript />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={url} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Konki" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href="https://s4.anilist.co" />
+    {/* Only the large kanji use these fonts, so they must not delay the first paint. */}
+    <link rel="stylesheet" href={japaneseFonts} media="print" onload="this.media = 'all'" />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
+  </head>
+  <body id="top">
+    <a
+      href="#content"
+      class="sr-only rounded-control bg-on-band px-5 py-3 font-bold text-on-band-ink focus:not-sr-only focus:absolute focus:top-3 focus:left-5 focus:z-10"
+    >
+      Skip to content
+    </a>
+    <slot name="band" />
+    <main id="content" tabindex="-1" class="outline-none">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

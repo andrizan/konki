@@ -1,0 +1,44 @@
+---
+import { tab } from '@/components/ui/styles'
+import { SEASONS, seasonPath, seasonYears } from '@/lib/season'
+import type { SeasonRef } from '@/lib/season'
+
+type Props = { current: SeasonRef }
+
+const { current } = Astro.props
+---
+
+<div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 @max-wide:pb-5">
+  <nav aria-label="Season" class="grid flex-[999_1_18rem] grid-cols-2 gap-1.5 @wide:grid-cols-4">
+    {SEASONS.map(({ id, name, kanji, months }) => (
+      <a
+        href={seasonPath({ year: current.year, season: id })}
+        aria-current={id === current.season ? 'true' : undefined}
+        class={tab}
+      >
+        <span lang="ja" aria-hidden="true" class="text-[1.75rem] leading-none font-bold">
+          {kanji}
+        </span>
+        <span>
+          <span class="block font-bold">{name}</span>
+          <span class="block text-meta">{months}</span>
+        </span>
+      </a>
+    ))}
+  </nav>
+  {/* A button instead of navigating on change: arrow keys in a closed select would load a page per key press. */}
+  <form action="/season" class="flex items-center gap-3 font-bold @wide:pb-2.5">
+    <input type="hidden" name="season" value={current.season} />
+    <label class="flex items-center gap-3">
+      Year
+      <select name="year" class="h-control rounded-control bg-on-band px-3 text-on-band-ink">
+        {seasonYears().map((year) => (
+          <option selected={year === current.year}>{year}</option>
+        ))}
+      </select>
+    </label>
+    <button type="submit" class="h-control rounded-control border border-band-line px-4.5 hover:bg-tab-hover">
+      Go
+    </button>
+  </form>
+</div>

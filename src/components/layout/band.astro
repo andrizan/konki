@@ -1,0 +1,64 @@
+---
+import ThemeToggle from '@/components/theme/theme-toggle.astro'
+import { content, gutter } from '@/components/ui/styles'
+import { currentSeason, nextSeason, seasonPath } from '@/lib/season'
+import type { SeasonId } from '@/lib/season'
+
+import Logo from './logo.astro'
+
+type Props = {
+  season: SeasonId
+  title: [string, string]
+  kanji: string
+}
+
+const { season, title, kanji } = Astro.props
+
+const next = seasonPath(nextSeason(currentSeason()))
+const path = Astro.url.pathname
+const onSeason = path === '/' || (path.startsWith('/season/') && path !== next)
+
+const links = [
+  { label: 'Seasonal', href: '/', active: onSeason },
+  { label: 'Next season', href: next, active: path === next },
+  { label: 'Calendar', href: '/calendar', active: path === '/calendar' },
+]
+---
+
+<header class:list={['bg-band text-on-band', gutter]}>
+  <div class:list={[content, 'flex flex-col gap-8']}>
+    <div class="flex flex-wrap items-center justify-between gap-x-7 gap-y-2 pt-5 font-bold">
+      <Logo season={season} />
+      <nav
+        aria-label="Main"
+        class="flex gap-7 @max-wide:order-last @max-wide:w-full @max-wide:justify-between @max-wide:gap-4 @wide:ml-auto"
+      >
+        {links.map(({ label, href, active }) => (
+          <a
+            href={href}
+            aria-current={href === path ? 'page' : active ? 'true' : undefined}
+            class="inline-flex min-h-control items-center decoration-3 underline-offset-8 hover:underline aria-[current]:underline"
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+      <ThemeToggle />
+    </div>
+    <div class="flex items-end justify-between gap-2">
+      <h1 class="font-display text-hero leading-none">
+        {title[0]}
+        <span class="block">{title[1]}</span>
+      </h1>
+      {/* The glyphs reach past their own box, so without pointer-events-none they would cover the theme toggle. */}
+      <span
+        lang="ja"
+        aria-hidden="true"
+        class="pointer-events-none font-display text-kanji leading-[0.95] text-band-kanji select-none"
+      >
+        {kanji}
+      </span>
+    </div>
+    <slot />
+  </div>
+</header>

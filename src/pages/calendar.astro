@@ -1,0 +1,43 @@
+---
+import Band from '@/components/layout/band.astro'
+import { CalendarView } from '@/features/calendar/calendar-view'
+import { readWeek } from '@/features/calendar/week'
+import Layout from '@/layouts/layout.astro'
+import { fetchAiringWeek } from '@/lib/anilist/airing'
+import { formatDay, mondayOf, today } from '@/lib/date'
+import { currentSeason } from '@/lib/season'
+import { breadcrumbJsonLd } from '@/lib/seo'
+import { loadPageData } from '@/lib/server/page-data'
+
+const serverToday = today('utc')
+const week = readWeek(Astro.url.searchParams.get('week'), serverToday)
+const monday = week ?? mondayOf(serverToday)
+const { season } = currentSeason()
+
+const airings = await loadPageData(Astro, {
+  key: `airing/${monday}`,
+  load: () => fetchAiringWeek(monday),
+  maxAge: 900,
+  swr: 3600,
+})
+
+const heading: [string, string] = week ? ['Week of', formatDay(week, 'D MMM')] : ['This', 'week']
+const title = week
+  ? `Anime airing in the week of ${formatDay(week, 'D MMM YYYY')} | Konki`
+  : 'Anime airing calendar for this week | Konki'
+---
+
+<Layout
+  title={title}
+  description="Which anime episodes air each day this week, shown in your own time zone."
+  season={season}
+  image="calendar"
+  noindex={week !== null}
+  jsonLd={breadcrumbJsonLd(new URL('/', Astro.site), {
+    name: 'Airing calendar',
+    url: new URL('/calendar', Astro.site),
+  })}
+>
+  <Band slot="band" season={season} title={heading} kanji="週" />
+  <CalendarView client:load week={week} serverToday={serverToday} initialAirings={airings} />
+</Layout>

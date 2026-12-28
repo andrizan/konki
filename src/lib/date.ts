@@ -1,0 +1,58 @@
+import dayjs, { type Dayjs } from 'dayjs'
+import utc from 'dayjs/plugin/utc'
+
+dayjs.extend(utc)
+
+// The only file that imports dayjs. All math is done in UTC. Air times render in UTC on the server and switch to the
+// device's own UTC offset once the page is running in the browser.
+
+export type Zone = 'utc' | 'device'
+
+export type PartialDate = { year: number | null; month: number | null; day: number | null }
+
+const DAY_KEY = 'YYYY-MM-DD'
+
+const at = (unix: number, zone: Zone): Dayjs => (zone === 'utc' ? dayjs.unix(unix).utc() : dayjs.unix(unix))
+
+const now = (zone: Zone): Dayjs => (zone === 'utc' ? dayjs.utc() : dayjs())
+
+export const currentYear = () => now('utc').year()
+
+/** Zero-based: January is 0. */
+export const currentMonth = () => now('utc').month()
+
+export const today = (zone: Zone) => now(zone).format(DAY_KEY)
+
+export const dayKey = (unix: number, zone: Zone) => at(unix, zone).format(DAY_KEY)
+
+export const clock = (unix: number, zone: Zone) => at(unix, zone).format('HH:mm')
+
+/** For example "UTC+7", "UTC+5:30", or "UTC". */
+export function offsetLabel(zone: Zone): string {
+  const minutes = now(zone).utcOffset()
+  if (minutes === 0) return 'UTC'
+  const [hours, rest] = [Math.floor(Math.abs(minutes) / 60), Math.abs(minutes) % 60]
+  return `UTC${minutes > 0 ? '+' : '-'}${hours}${rest ? `:${String(rest).padStart(2, '0')}` : ''}`
+}
+
+export const addDays = (day: string, amount: number) => dayjs.utc(day).add(amount, 'day').format(DAY_KEY)
+
+/** The Monday of the week that contains the given day. */
+export const mondayOf = (day: string) => addDays(day, -((dayjs.utc(day).day() + 6) % 7))
+
+export const daysBetween = (from: string, to: string) => dayjs.utc(to).diff(dayjs.utc(from), 'day')
+
+export const isDay = (value: string) => dayjs.utc(value).isValid() && dayjs.utc(value).format(DAY_KEY) === value
+
+/** Unix seconds at 00:00 UTC on the given day. */
+export const startOfDay = (day: string) => dayjs.utc(day).unix()
+
+export const formatDay = (day: string, format: 'D' | 'dddd' | 'ddd' | 'D MMM' | 'D MMM YYYY') =>
+  dayjs.utc(day).format(format)
+
+/** Release dates can be incomplete; show as much as is known. */
+export function formatPartialDate({ year, month, day }: PartialDate): string {
+  if (!year) return 'TBA'
+  if (!month) return String(year)
+  return dayjs.utc(`${year}-${month}-${day ?? 1}`).format(day ? 'D MMM YYYY' : 'MMM YYYY')
+}
