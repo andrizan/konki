@@ -1,16 +1,16 @@
-import { anilistUrl, malUrl } from '@/lib/anilist/labels'
+import { type Anime, anilistUrl, malUrl } from '@/lib/anime'
 
 import { textLink } from './styles'
 
 type TitleLinkProps = {
-  anime: { id: number; malId: number | null; title: string }
+  anime: Pick<Anime, 'malId' | 'anilistId' | 'title'>
   className?: string
 }
 
 /** Opens MyAnimeList, or AniList for titles that MyAnimeList does not have yet. */
 export const TitleLink = ({ anime, className = '' }: TitleLinkProps) => (
   <a
-    href={anime.malId ? malUrl(anime.malId) : anilistUrl(anime.id)}
+    href={malUrl(anime.malId) ?? anilistUrl(anime.anilistId) ?? undefined}
     className={`${textLink} leading-snug font-bold text-pretty wrap-anywhere ${className}`}
   >
     {anime.title}

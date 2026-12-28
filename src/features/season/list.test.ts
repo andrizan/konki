@@ -1,15 +1,17 @@
 import { expect, test } from 'vitest'
 
-import type { Anime } from '@/lib/anilist/season-anime'
+import type { Anime } from '@/lib/anime'
+import { paginate } from '@/lib/paginate'
 
-import { filterAnime, paginate, readListParams } from './list'
+import { filterAnime, readListParams } from './list'
 
 const anime = (title: string, rest: Partial<Anime> = {}): Anime => ({
   id: 1,
   malId: null,
+  anilistId: null,
   title,
   nativeTitle: null,
-  cover: { small: '', medium: '', large: '', color: null },
+  cover: { color: null },
   genres: [],
   format: null,
   source: null,

@@ -51,14 +51,33 @@
   }
 }
 
+/* Matches when the visitor is logged in, see components/account. */
+@custom-variant signed-in (:root[data-signed-in] &);
+
 @theme inline {
   --color-band: var(--band);
 }
 
+/* Charts use these through var(), which Tailwind cannot see, so they are always emitted. */
+@theme static {
+  --color-chart-winter: light-dark(#1d4fa3, #3277ec);
+  --color-chart-spring: light-dark(#900a54, #c33379);
+  --color-chart-summer: light-dark(#1c9972, #0ab384);
+  --color-chart-fall: light-dark(#b5390a, #f66335);
+}
+
 @layer base {
   :root {
+    /* Set here too: the body is a container, so its background does not reach the rest of the window. */
+    @apply bg-bg;
+
     color-scheme: light dark;
     scrollbar-gutter: stable;
+
+    /* Keeps focused controls clear of the sticky bar in components/my-list. */
+    &:has([data-list-bar]) {
+      scroll-padding-bottom: 7rem;
+    }
 
     /* The theme toggle edits <meta name="color-scheme">, see components/theme. */
     &:has(> head > meta[name='color-scheme'][content='dark']) {

@@ -1,23 +1,27 @@
 import { useQuery } from '@tanstack/react-query'
 import { useRef } from 'react'
 
+import { ListBar } from '@/components/my-list/list-bar'
+import { MyListProvider } from '@/components/my-list/my-list-provider'
 import { Providers } from '@/components/providers'
 import { LoadError, Message } from '@/components/ui/message'
+import { Pagination } from '@/components/ui/pagination'
 import { Reveal } from '@/components/ui/reveal'
 import { Skeleton } from '@/components/ui/skeleton'
-import { type Anime, fetchSeasonAnime } from '@/lib/anilist/season-anime'
+import { fetchAnilistIds, fetchSeasonAnime } from '@/lib/anilist/season-anime'
+import type { Anime } from '@/lib/anime'
+import { paginate } from '@/lib/paginate'
 import { seasonLabel, type SeasonRef } from '@/lib/season'
 import { setUrlParams, useUrlParams } from '@/lib/use-url-params'
 
-import { filterAnime, paginate, readListParams } from './list'
-import { Pagination } from './pagination'
+import { filterAnime, readListParams } from './list'
 import { SeasonPosters } from './season-posters'
 import { SeasonTable } from './season-table'
 import { SeasonToolbar } from './season-toolbar'
 
 type SeasonViewProps = {
   season: SeasonRef
-  /** Null when the server could not reach AniList. */
+  /** Null when the server could not reach MyAnimeList. */
   initialAnime: Anime[] | null
   /** Query string the server rendered with. */
   search: string
@@ -36,9 +40,24 @@ function SeasonList({ season, initialAnime, search }: SeasonViewProps) {
     initialData: initialAnime ?? undefined,
   })
 
+  // MyAnimeList does not know the AniList ids, so the AniList links appear once the browser has looked them up.
+  const { data: anilistIds } = useQuery({
+    queryKey: ['anilist-ids', season.year, season.season],
+    queryFn: ({ signal }) =>
+      fetchAnilistIds(
+        (initialAnime ?? NO_ANIME).map(({ id }) => id),
+        signal,
+      ),
+    enabled: Boolean(initialAnime?.length),
+  })
+
   const label = `Anime of ${seasonLabel(season)}`
   const matches = filterAnime(data ?? NO_ANIME, query)
   const current = paginate(matches, page, size)
+  const items = current.items.map((anime) => ({
+    ...anime,
+    anilistId: anime.anilistId ?? anilistIds?.get(anime.id) ?? null,
+  }))
 
   function goToPage(next: number) {
     setUrlParams({ page: next === 1 ? null : next }, 'push')
@@ -65,7 +84,7 @@ function SeasonList({ season, initialAnime, search }: SeasonViewProps) {
     const List = view === 'posters' ? SeasonPosters : SeasonTable
     return (
       <Reveal id={`${view}-${size}-${current.page}`}>
-        <List anime={current.items} label={label} />
+        <List anime={items} label={label} />
       </Reveal>
     )
   }
@@ -80,12 +99,15 @@ function SeasonList({ season, initialAnime, search }: SeasonViewProps) {
       {current.pageCount > 1 && (
         <Pagination params={params} page={current.page} pageCount={current.pageCount} onSelect={goToPage} />
       )}
+      <ListBar />
     </div>
   )
 }
 
 export const SeasonView = (props: SeasonViewProps) => (
   <Providers>
-    <SeasonList {...props} />
+    <MyListProvider>
+      <SeasonList {...props} />
+    </MyListProvider>
   </Providers>
 )

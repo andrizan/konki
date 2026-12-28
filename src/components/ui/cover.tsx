@@ -1,4 +1,4 @@
-import { type Cover as CoverData, coverSrcSet } from '@/lib/anilist/cover'
+import type { Cover as CoverData } from '@/lib/anime'
 
 type CoverProps = {
   cover: CoverData
@@ -12,8 +12,8 @@ type CoverProps = {
 /** Decorative: the title always sits next to it, so the alternative text stays empty. */
 export const Cover = ({ cover, sizes, eager, className }: CoverProps) => (
   <img
-    src={cover.medium}
-    srcSet={coverSrcSet(cover)}
+    src={cover.src}
+    srcSet={cover.srcSet}
     sizes={sizes}
     alt=""
     width={230}

@@ -1,0 +1,33 @@
+---
+import LoginPanel from '@/components/account/login-panel.astro'
+import Band from '@/components/layout/band.astro'
+import { content, gutter } from '@/components/ui/styles'
+import { currentSeason } from '@/lib/season'
+
+import Layout from './layout.astro'
+
+type Props = {
+  title: string
+  description: string
+  heading: [string, string]
+  kanji: string
+}
+
+const { title, description, heading, kanji } = Astro.props
+const { season } = currentSeason()
+---
+
+{/* Personal data never reaches this HTML: it is cached for everyone, and the browser loads the list by itself. */}
+<Layout title={`${title} | Konki`} description={description} season={season} image={season} noindex>
+  <Band slot="band" season={season} title={heading} kanji={kanji} />
+  {/* Closes the band, which has no tabs while logged out. The overlap hides a hairline gap between the two. */}
+  <div class="-mt-px h-6 bg-band signed-in:hidden"></div>
+  <div class:list={['pb-10 signed-in:hidden', gutter]}>
+    <div class={content}>
+      <LoginPanel next={Astro.url.pathname} />
+    </div>
+  </div>
+  <div class="hidden signed-in:block">
+    <slot />
+  </div>
+</Layout>

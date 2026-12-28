@@ -11,6 +11,7 @@ User-agent: Google-Extended
 Disallow: /
 
 User-agent: *
-Disallow:
+Disallow: /api/
+Disallow: /auth/
 
 Sitemap: https://konki.andrizan.com/sitemap.xml

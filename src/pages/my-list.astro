@@ -1,0 +1,16 @@
+---
+import { MyListView } from '@/features/my-list/my-list-view'
+import AccountPage from '@/layouts/account-page.astro'
+
+Astro.cache.set({ maxAge: 3600, swr: 86_400 })
+---
+
+<AccountPage
+  title="My list"
+  description="Manage your MyAnimeList: change status, score, and episodes watched."
+  heading={['My', 'list']}
+  kanji="録"
+>
+  {/* client:visible: hidden while logged out, so its code is not even downloaded then. */}
+  <MyListView client:visible search={Astro.url.search} />
+</AccountPage>

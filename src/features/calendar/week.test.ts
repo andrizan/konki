@@ -5,10 +5,10 @@ import type { Airing } from '@/lib/anilist/airing'
 import { episodeLabel, groupByDay, readWeek } from './week'
 
 const airing = (airsAt: number, rest: Partial<Airing> = {}): Airing => ({
-  id: airsAt,
+  anilistId: airsAt,
   malId: null,
   title: 'Title',
-  cover: { small: '', medium: '', large: '', color: null },
+  cover: { color: null },
   airsAt,
   firstEpisode: 3,
   lastEpisode: 3,

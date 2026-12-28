@@ -2,7 +2,7 @@
   "name": "konki",
   "version": "3.0.0",
   "private": true,
-  "description": "Seasonal anime and a weekly airing calendar, with data from AniList and MyAnimeList.",
+  "description": "Seasonal anime, a weekly airing calendar, and your MyAnimeList in one place.",
   "homepage": "https://konki.andrizan.com",
   "license": "MIT",
   "repository": {
@@ -30,6 +30,7 @@
     "@tanstack/react-query": "^5.108.11",
     "astro": "^7.5.3",
     "dayjs": "^1.11.23",
+    "echarts": "^6.1.0",
     "lucide-react": "^1.96.0",
     "motion": "^15.0.3",
     "react": "^19.3.1",

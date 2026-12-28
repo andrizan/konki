@@ -27,6 +27,10 @@ export const dayKey = (unix: number, zone: Zone) => at(unix, zone).format(DAY_KE
 
 export const clock = (unix: number, zone: Zone) => at(unix, zone).format('HH:mm')
 
+/** For example "Thu 22:00". Adds the date when that day is more than a week away. */
+export const airTime = (unix: number, zone: Zone) =>
+  at(unix, zone).format(daysBetween(today(zone), dayKey(unix, zone)) < 7 ? 'ddd HH:mm' : 'ddd D MMM HH:mm')
+
 /** For example "UTC+7", "UTC+5:30", or "UTC". */
 export function offsetLabel(zone: Zone): string {
   const minutes = now(zone).utcOffset()
@@ -36,6 +40,9 @@ export function offsetLabel(zone: Zone): string {
 }
 
 export const addDays = (day: string, amount: number) => dayjs.utc(day).add(amount, 'day').format(DAY_KEY)
+
+/** True once the given moment has passed. */
+export const isPast = (unix: number) => unix <= now('utc').unix()
 
 /** The Monday of the week that contains the given day. */
 export const mondayOf = (day: string) => addDays(day, -((dayjs.utc(day).day() + 6) % 7))
@@ -47,8 +54,14 @@ export const isDay = (value: string) => dayjs.utc(value).isValid() && dayjs.utc(
 /** Unix seconds at 00:00 UTC on the given day. */
 export const startOfDay = (day: string) => dayjs.utc(day).unix()
 
-export const formatDay = (day: string, format: 'D' | 'dddd' | 'ddd' | 'D MMM' | 'D MMM YYYY') =>
+export const formatDay = (day: string, format: 'D' | 'dddd' | 'ddd' | 'D MMM' | 'D MMM YYYY' | 'MMM' | 'MMMM YYYY') =>
   dayjs.utc(day).format(format)
+
+/** Reads "2026", "2026-10", or "2026-10-02". */
+export function parsePartialDate(value = ''): PartialDate {
+  const [year = null, month = null, day = null] = value.split('-').map((part) => Number(part) || null)
+  return { year, month, day }
+}
 
 /** Release dates can be incomplete; show as much as is known. */
 export function formatPartialDate({ year, month, day }: PartialDate): string {

@@ -1,6 +1,7 @@
+import { ListControl } from '@/components/my-list/list-control'
 import { Cover } from '@/components/ui/cover'
 import { TitleLink } from '@/components/ui/title-link'
-import type { Anime } from '@/lib/anilist/season-anime'
+import type { Anime } from '@/lib/anime'
 
 const EAGER_POSTERS = 5
 
@@ -24,6 +25,9 @@ export const SeasonPosters = ({ anime }: { anime: Anime[] }) => (
           <br />
           {item.studios.join(', ')}
         </p>
+        <div className="mt-auto">
+          <ListControl anime={item} />
+        </div>
       </li>
     ))}
   </ul>

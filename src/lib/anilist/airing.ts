@@ -1,10 +1,11 @@
+import type { Cover } from '@/lib/anime'
 import { addDays, startOfDay } from '@/lib/date'
 
 import { anilist, pages } from './client'
-import { type Cover, COVER_FIELDS, type CoverImage, toCover } from './cover'
+import { COVER_FIELDS, type CoverImage, toCover } from './cover'
 
 export type Airing = {
-  id: number
+  anilistId: number
   malId: number | null
   title: string
   cover: Cover
@@ -52,7 +53,7 @@ export function toAirings(schedules: AiringSchedule[]): Airing[] {
       continue
     }
     airings.set(key, {
-      id: media.id,
+      anilistId: media.id,
       malId: media.idMal,
       title: media.title.romaji,
       cover: toCover(media.coverImage),

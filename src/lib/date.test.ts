@@ -1,6 +1,6 @@
-import { expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 
-import { clock, dayKey, formatPartialDate, isDay, mondayOf, offsetLabel } from './date'
+import { airTime, clock, dayKey, formatPartialDate, isDay, mondayOf, offsetLabel, parsePartialDate } from './date'
 
 // 2026-12-28 17:30 UTC, already the next day in Jakarta (see TZ in vitest.config.ts).
 const EVENING_UTC = 1_798_479_000
@@ -10,6 +10,16 @@ test('air times follow the device UTC offset', () => {
   expect(clock(EVENING_UTC, 'device')).toBe('00:30')
   expect(dayKey(EVENING_UTC, 'utc')).toBe('2026-12-28')
   expect(dayKey(EVENING_UTC, 'device')).toBe('2026-12-29')
+})
+
+afterEach(() => vi.useRealTimers())
+
+test('air times show the date once the weekday alone is ambiguous', () => {
+  vi.useFakeTimers()
+  vi.setSystemTime('2026-12-23T12:00:00Z')
+  expect(airTime(EVENING_UTC, 'device')).toBe('Tue 00:30')
+  vi.setSystemTime('2026-12-22T12:00:00Z')
+  expect(airTime(EVENING_UTC, 'device')).toBe('Tue 29 Dec 00:30')
 })
 
 test('the offset label names the zone', () => {
@@ -27,6 +37,13 @@ test('incomplete release dates show what is known', () => {
   expect(formatPartialDate({ year: 2027, month: 1, day: null })).toBe('Jan 2027')
   expect(formatPartialDate({ year: 2027, month: null, day: null })).toBe('2027')
   expect(formatPartialDate({ year: null, month: null, day: null })).toBe('TBA')
+})
+
+test('partial dates are read from text', () => {
+  expect(parsePartialDate('2026-10-02')).toEqual({ year: 2026, month: 10, day: 2 })
+  expect(parsePartialDate('2026-12')).toEqual({ year: 2026, month: 12, day: null })
+  expect(parsePartialDate('2027')).toEqual({ year: 2027, month: null, day: null })
+  expect(parsePartialDate(undefined)).toEqual({ year: null, month: null, day: null })
 })
 
 test('only real dates are accepted', () => {

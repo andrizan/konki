@@ -1,0 +1,57 @@
+---
+import { inlineLink, primaryButton } from '@/components/ui/styles'
+
+type Props = {
+  /** Page to open after login. */
+  next: string
+}
+
+const { next } = Astro.props
+
+const PROBLEMS: Record<string, string> = {
+  cancelled: 'You cancelled the login, so nothing changed.',
+  failed: 'The login did not finish. Try it again.',
+}
+const problem = PROBLEMS[Astro.url.searchParams.get('login') ?? '']
+
+const abilities = [
+  'Show your list and mark it in Seasonal and Calendar',
+  'Change status, score, and episodes watched when you do it here',
+  'Remove a title when you press Remove',
+]
+---
+
+<section class="flex flex-wrap gap-x-20 gap-y-8 py-7">
+  <div class="flex flex-[1_1_20rem] flex-col items-start gap-5">
+    {problem && (
+      <p role="alert" class="rounded-control border border-mute bg-card px-4.5 py-3 font-bold">
+        {problem}
+      </p>
+    )}
+    <h2 class="text-[2rem] leading-tight font-bold text-balance">Log in to manage your MyAnimeList from here</h2>
+    <p class="max-w-[32em] text-[1.0625rem] leading-relaxed">
+      You sign in on myanimelist.net and come straight back. Konki never sees your password.
+    </p>
+    <p class="max-w-[32em] text-mute">
+      By logging in you accept the{' '}
+      <a href="/privacy" class={inlineLink}>
+        privacy policy
+      </a>
+      . Your login is kept in this browser only.
+    </p>
+    <a href={`/auth/login?next=${encodeURIComponent(next)}`} rel="nofollow" class:list={[primaryButton, 'min-h-13!']}>
+      Log in with MyAnimeList
+    </a>
+    <a href="/" class:list={[inlineLink, 'inline-flex min-h-control items-center']}>
+      Keep browsing without logging in
+    </a>
+  </div>
+  <div class="flex-[1_1_20rem]">
+    <h3 class="text-[1.0625rem] font-bold">What Konki can do after you log in</h3>
+    <ul class="text-[1.0625rem]">
+      {abilities.map((ability) => (
+        <li class="border-b border-line py-3.5">{ability}</li>
+      ))}
+    </ul>
+  </div>
+</section>

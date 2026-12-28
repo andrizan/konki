@@ -5,8 +5,8 @@ const CACHE_NAME = `konki-${import.meta.env.BUILD_ID}`
 const DATA_MAX_AGE = 3600
 
 /**
- * Keeps AniList results in the Workers Cache API. Whole pages are already cached per URL; this second layer lets every
- * `?page=`, `?q=`, and `?view=` variant of a page reuse one AniList request instead of spending the shared rate limit.
+ * Keeps API results in the Workers Cache API. Whole pages are already cached per URL; this second layer lets every
+ * `?page=`, `?q=`, and `?view=` variant of a page reuse one API request.
  */
 async function cached<Data>(key: string, load: () => Promise<Data>): Promise<Data> {
   const cache = await caches.open(CACHE_NAME)
@@ -28,7 +28,7 @@ type PageDataOptions<Data> = {
 }
 
 /**
- * Loads the data of a page and sets its caching. Returns null when AniList cannot be reached: the visitor's browser
+ * Loads the data of a page and sets its caching. Returns null when the API cannot be reached: the visitor's browser
  * then fetches the data itself, and the 503 tells search engines to come back instead of indexing an empty page.
  *
  * Call this from a file in src/pages. Child components run after the headers are sent, so it has no effect there.

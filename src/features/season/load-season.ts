@@ -1,7 +1,7 @@
 import type { AstroGlobal } from 'astro'
 
-import { fetchSeasonAnime } from '@/lib/anilist/season-anime'
 import type { SeasonRef } from '@/lib/season'
+import { fetchSeasonAnime } from '@/lib/server/mal/season-anime'
 import { loadPageData } from '@/lib/server/page-data'
 
 export const loadSeason = (astro: Pick<AstroGlobal, 'cache' | 'response'>, season: SeasonRef) =>

@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest'
 
 import { type AiringSchedule, toAirings } from './airing'
-import { enumLabel } from './labels'
 import { type SeasonMedia, toAnime } from './season-anime'
 
 const schedule = (episode: number, isAdult = false): AiringSchedule => ({
@@ -25,12 +24,6 @@ test('episodes released together become one entry', () => {
 
 test('adult titles are left out of the calendar', () => {
   expect(toAirings([schedule(1, true)])).toEqual([])
-})
-
-test('enums become readable text', () => {
-  expect(enumLabel('TV_SHORT')).toBe('TV short')
-  expect(enumLabel('LIGHT_NOVEL')).toBe('Light novel')
-  expect(enumLabel(null)).toBeNull()
 })
 
 test('missing AniList fields survive the mapping', () => {

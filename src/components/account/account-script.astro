@@ -1,0 +1,17 @@
+---
+// Goes in <head>. Pages are cached for everyone, so the login state is read from a cookie in the browser, before the
+// first paint. The cookie holds no data. It only says that a session exists.
+---
+
+<script is:inline>
+  {
+    const root = document.documentElement
+    const sync = () => root.toggleAttribute('data-signed-in', /(^|; )signed-in=1/.test(document.cookie))
+    sync()
+    // The back button can restore a page from before a login or logout.
+    addEventListener('pageshow', ({ persisted }) => {
+      const before = root.hasAttribute('data-signed-in')
+      if (persisted && sync() !== before) location.reload()
+    })
+  }
+</script>

@@ -1,0 +1,22 @@
+import type { Anime } from '@/lib/anime'
+import type { SeasonRef } from '@/lib/season'
+
+import { mal } from './client'
+import { FIELDS, type MalAnime, toSeasonList } from './to-anime'
+
+/** Every anime that starts in a season, most popular first. */
+export async function fetchSeasonAnime(season: SeasonRef): Promise<Anime[]> {
+  const response = await mal(`/anime/season/${season.year}/${season.season}`, {
+    params: {
+      sort: 'anime_num_list_users',
+      // The highest limit the API accepts. The largest seasons have about 330 titles.
+      limit: '500',
+      fields: FIELDS,
+    },
+  })
+  const { data }: { data: { node: MalAnime }[] } = await response.json()
+  return toSeasonList(
+    data.map(({ node }) => node),
+    season,
+  )
+}

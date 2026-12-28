@@ -2,7 +2,7 @@
 import Band from '@/components/layout/band.astro'
 import { content, gutter } from '@/components/ui/styles'
 import Layout from '@/layouts/layout.astro'
-import type { Anime } from '@/lib/anilist/season-anime'
+import type { Anime } from '@/lib/anime'
 import { seasonInfo, seasonLabel, seasonPath } from '@/lib/season'
 import type { SeasonRef } from '@/lib/season'
 import { breadcrumbJsonLd, websiteJsonLd } from '@/lib/seo'
@@ -13,7 +13,7 @@ import { SeasonView } from './season-view'
 
 type Props = {
   season: SeasonRef
-  /** Null when the server could not reach AniList. */
+  /** Null when the server could not reach MyAnimeList. */
   anime: Anime[] | null
 }
 
@@ -45,6 +45,7 @@ const jsonLd = isHome
   noindex={query !== ''}
   jsonLd={jsonLd}
 >
+  <link slot="head" rel="preconnect" href="https://cdn.myanimelist.net" />
   <Band slot="band" season={season.season} title={[name, String(season.year)]} kanji={kanji}>
     <SeasonTabs current={season} />
   </Band>

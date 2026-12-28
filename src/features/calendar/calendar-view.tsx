@@ -1,13 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { ListBar } from '@/components/my-list/list-bar'
+import { MyListProvider, useMyList } from '@/components/my-list/my-list-provider'
 import { Providers } from '@/components/providers'
 import { LoadError } from '@/components/ui/message'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Skeleton } from '@/components/ui/skeleton'
 import { button, content, gutter } from '@/components/ui/styles'
 import { type Airing, fetchAiringWeek } from '@/lib/anilist/airing'
 import { addDays, mondayOf, offsetLabel, today } from '@/lib/date'
+import { isFollowed } from '@/lib/list'
 import { useHydrated } from '@/lib/use-hydrated'
+import { searchWith, setUrlParams, useUrlParams } from '@/lib/use-url-params'
 
 import { DayColumn } from './day-column'
 import { DayTabs } from './day-tabs'
@@ -18,31 +23,39 @@ type CalendarViewProps = {
   week: string | null
   /** UTC date the server rendered with. */
   serverToday: string
-  /** Null when the server could not reach AniList. */
-  initialAirings: Airing[] | null
+  /** Query string the server rendered with. */
+  search: string
 }
+
+const SHOWS = [
+  { value: 'all', label: 'All shows' },
+  { value: 'mine', label: 'My list only' },
+] as const
 
 const NO_AIRINGS: Airing[] = []
 
-function CalendarWeek({ week, serverToday, initialAirings }: CalendarViewProps) {
+function CalendarWeek({ week, serverToday, search }: CalendarViewProps) {
+  const { userName, state } = useMyList()
+  const params = useUrlParams(search)
+  const onlyMine = userName !== null && params.get('shows') === 'mine'
+
   // The cached HTML is the same for everyone, so it uses UTC. Device time takes over right after hydration.
   const zone = useHydrated() ? 'device' : 'utc'
   const currentDay = zone === 'device' ? today(zone) : serverToday
   const monday = week ?? mondayOf(currentDay)
-  const serverMonday = week ?? mondayOf(serverToday)
 
   const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ['airing', monday],
     queryFn: ({ signal }) => fetchAiringWeek(monday, signal),
-    initialData: monday === serverMonday ? (initialAirings ?? undefined) : undefined,
   })
 
   const [picked, setPicked] = useState<string | null>(null)
-  const days = groupByDay(data ?? NO_AIRINGS, monday, zone)
+  const airings = (data ?? NO_AIRINGS).filter(({ malId }) => !onlyMine || isFollowed(state.entries.get(malId ?? 0)))
+  const days = groupByDay(airings, monday, zone)
   const fallback = days.some(({ key }) => key === currentDay) ? currentDay : monday
   const selected = picked ?? fallback
   const episodes = days
-    .flatMap(({ airings }) => airings)
+    .flatMap((day) => day.airings)
     .reduce((sum, { firstEpisode, lastEpisode }) => sum + lastEpisode - firstEpisode + 1, 0)
 
   function renderDays() {
@@ -53,11 +66,20 @@ function CalendarWeek({ week, serverToday, initialAirings }: CalendarViewProps) 
     return (
       <div className="grid gap-1.5 @wide:grid-cols-7">
         {days.map((day) => (
-          <DayColumn key={day.key} day={day} zone={zone} selected={day.key === selected} picked={day.key === picked} />
+          <DayColumn
+            key={day.key}
+            day={day}
+            zone={zone}
+            selected={day.key === selected}
+            picked={day.key === picked}
+            emptyText={onlyMine ? 'Nothing from your list' : 'No episodes'}
+          />
         ))}
       </div>
     )
   }
+
+  const linkTo = (target: string | null) => `/calendar${searchWith(params, { week: target })}`
 
   return (
     <>
@@ -70,25 +92,33 @@ function CalendarWeek({ week, serverToday, initialAirings }: CalendarViewProps) 
       <div className={`pt-7 pb-10 ${gutter}`}>
         <div className={`${content} flex flex-col gap-5`}>
           {renderDays()}
-          <nav
-            aria-label="Weeks"
-            className="flex flex-wrap items-center gap-3 border-t border-line pt-5 @max-wide:justify-between"
-          >
-            <a href={`/calendar?week=${addDays(monday, -7)}`} rel="nofollow" className={button}>
-              Previous week
-            </a>
-            <a href={`/calendar?week=${addDays(monday, 7)}`} rel="nofollow" className={button}>
-              Next week
-            </a>
-            {week && (
-              <a href="/calendar" className={button}>
-                This week
-              </a>
+          <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
+            {userName !== null && (
+              <SegmentedControl
+                label="Shows"
+                options={SHOWS}
+                value={onlyMine ? 'mine' : 'all'}
+                onChange={(next) => setUrlParams({ shows: next === 'mine' ? next : null }, 'replace')}
+              />
             )}
+            <nav aria-label="Weeks" className="flex flex-wrap gap-3">
+              <a href={linkTo(addDays(monday, -7))} rel="nofollow" className={button}>
+                Previous week
+              </a>
+              <a href={linkTo(addDays(monday, 7))} rel="nofollow" className={button}>
+                Next week
+              </a>
+              {week && (
+                <a href={linkTo(null)} className={button}>
+                  This week
+                </a>
+              )}
+            </nav>
             <p className="text-mute @wide:ml-auto">
-              {data && `${episodes} episodes. `}Times in {offsetLabel(zone)}
+              {data && `${episodes} ${episodes === 1 ? 'episode' : 'episodes'}. `}Times in {offsetLabel(zone)}
             </p>
-          </nav>
+          </div>
+          <ListBar />
         </div>
       </div>
     </>
@@ -97,6 +127,8 @@ function CalendarWeek({ week, serverToday, initialAirings }: CalendarViewProps) 
 
 export const CalendarView = (props: CalendarViewProps) => (
   <Providers>
-    <CalendarWeek {...props} />
+    <MyListProvider>
+      <CalendarWeek {...props} />
+    </MyListProvider>
   </Providers>
 )

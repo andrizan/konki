@@ -1,26 +1,10 @@
+import type { Anime } from '@/lib/anime'
 import { formatPartialDate, type PartialDate } from '@/lib/date'
+import { enumLabel } from '@/lib/labels'
 import type { SeasonRef } from '@/lib/season'
 
-import { anilist, pages } from './client'
-import { type Cover, COVER_FIELDS, type CoverImage, toCover } from './cover'
-import { enumLabel } from './labels'
-
-export type Anime = {
-  id: number
-  malId: number | null
-  title: string
-  nativeTitle: string | null
-  cover: Cover
-  genres: string[]
-  format: string | null
-  source: string | null
-  release: string
-  episodes: number | null
-  minutes: number | null
-  studios: string[]
-  members: number
-  status: string | null
-}
+import { anilist, PAGE_SIZE, pages } from './client'
+import { COVER_FIELDS, type CoverImage, toCover } from './cover'
 
 export type SeasonMedia = {
   id: number
@@ -61,6 +45,7 @@ fragment anime on Media {
 export const toAnime = (media: SeasonMedia): Anime => ({
   id: media.id,
   malId: media.idMal,
+  anilistId: media.id,
   title: media.title.romaji,
   nativeTitle: media.title.native === media.title.romaji ? null : media.title.native,
   cover: toCover(media.coverImage),
@@ -75,7 +60,7 @@ export const toAnime = (media: SeasonMedia): Anime => ({
   status: enumLabel(media.status),
 })
 
-/** Every anime of a season, most popular first. */
+/** Every anime of a season, most popular first. The browser uses it when the server has no MyAnimeList data. */
 export async function fetchSeasonAnime({ year, season }: SeasonRef, signal?: AbortSignal): Promise<Anime[]> {
   const data = await anilist<Record<string, { media: SeasonMedia[] }>>(
     QUERY,
@@ -83,4 +68,13 @@ export async function fetchSeasonAnime({ year, season }: SeasonRef, signal?: Abo
     signal,
   )
   return Object.values(data).flatMap(({ media }) => media.map(toAnime))
+}
+
+/** Finds the AniList ids of MyAnimeList titles, keyed by MyAnimeList id. */
+export async function fetchAnilistIds(malIds: number[], signal?: AbortSignal): Promise<Map<number, number>> {
+  const query = `query ($malIds: [Int]) {
+    ${pages(Math.ceil(malIds.length / PAGE_SIZE), 'media(idMal_in: $malIds, type: ANIME) { id idMal }')}
+  }`
+  const data = await anilist<Record<string, { media: { id: number; idMal: number }[] }>>(query, { malIds }, signal)
+  return new Map(Object.values(data).flatMap(({ media }) => media.map(({ id, idMal }) => [idMal, id])))
 }

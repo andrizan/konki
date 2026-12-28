@@ -3,6 +3,9 @@
 export const button =
   'inline-flex h-control items-center justify-center gap-2 rounded-control border border-mute bg-transparent px-4.5 font-bold text-ink hover:bg-card'
 
+export const primaryButton =
+  'inline-flex min-h-control items-center justify-center gap-2 rounded-control bg-ink px-6 font-bold text-bg hover:underline'
+
 export const field = 'h-control rounded-control border border-mute bg-card px-2.5 font-medium text-ink'
 
 /** Page gutter. Pair it with `content` on the child. */

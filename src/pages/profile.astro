@@ -1,0 +1,16 @@
+---
+import { ProfileView } from '@/features/profile/profile-view'
+import AccountPage from '@/layouts/account-page.astro'
+
+Astro.cache.set({ maxAge: 3600, swr: 86_400 })
+---
+
+<AccountPage
+  title="My profile"
+  description="Charts of your MyAnimeList: titles finished, scores, genres, and studios."
+  heading={['My', 'profile']}
+  kanji="歴"
+>
+  {/* client:visible: hidden while logged out, so its code is not even downloaded then. */}
+  <ProfileView client:visible search={Astro.url.search} />
+</AccountPage>

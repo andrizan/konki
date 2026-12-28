@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 
+import { ListControl } from '@/components/my-list/list-control'
 import { Cover } from '@/components/ui/cover'
 import { TitleLink } from '@/components/ui/title-link'
-import type { Anime } from '@/lib/anilist/season-anime'
+import type { Anime } from '@/lib/anime'
 
 import { SourceLinks } from './source-links'
 
@@ -11,13 +12,14 @@ const EAGER_ROWS = 4
 const members = new Intl.NumberFormat('en')
 
 const COLUMNS = [
-  { name: 'Title', width: 'w-[38%]' },
-  { name: 'Format', width: 'w-[11%]' },
-  { name: 'Release', width: 'w-[11%]' },
-  { name: 'Episodes', width: 'w-[9%]' },
-  { name: 'Studio', width: 'w-[14%]' },
-  { name: 'Members', width: 'w-[7%] text-right' },
-  { name: 'Status', width: 'w-[10%]' },
+  { name: 'Title', width: 'w-[31%]' },
+  { name: 'Format', width: 'w-[9%]' },
+  { name: 'Release', width: 'w-[10%]' },
+  { name: 'Episodes', width: 'w-[8%]' },
+  { name: 'Studio', width: 'w-[11%]' },
+  { name: 'Members', width: 'w-[8%] text-right' },
+  { name: 'Status', width: 'w-[9%]' },
+  { name: 'My list', width: 'w-[14%]' },
 ]
 
 type CellProps = {
@@ -32,7 +34,7 @@ type CellProps = {
 const Cell = ({ children, note, unit }: CellProps) => (
   <td
     data-empty={children ? undefined : ''}
-    className="@max-wide:not-last:after:content-[','] @max-wide:data-empty:hidden @wide:border-b @wide:border-line @wide:p-3"
+    className="@max-wide:not-nth-last-2:after:content-[','] @max-wide:data-empty:hidden @wide:border-b @wide:border-line @wide:p-3"
   >
     {children || 'TBA'}
     {unit && <span className="@wide:hidden"> {unit}</span>}
@@ -72,6 +74,9 @@ const Row = ({ anime, eager }: { anime: Anime; eager: boolean }) => (
       {members.format(anime.members)}
     </td>
     <Cell>{anime.status}</Cell>
+    <td className="@max-wide:order-last @max-wide:w-44 @max-wide:pt-1 @wide:border-b @wide:border-line @wide:p-3">
+      <ListControl anime={anime} />
+    </td>
   </tr>
 )
 

@@ -1,25 +1,19 @@
 ---
 import Band from '@/components/layout/band.astro'
+import { content, gutter } from '@/components/ui/styles'
 import { CalendarView } from '@/features/calendar/calendar-view'
 import { readWeek } from '@/features/calendar/week'
 import Layout from '@/layouts/layout.astro'
-import { fetchAiringWeek } from '@/lib/anilist/airing'
-import { formatDay, mondayOf, today } from '@/lib/date'
+import { formatDay, today } from '@/lib/date'
 import { currentSeason } from '@/lib/season'
 import { breadcrumbJsonLd } from '@/lib/seo'
-import { loadPageData } from '@/lib/server/page-data'
 
 const serverToday = today('utc')
 const week = readWeek(Astro.url.searchParams.get('week'), serverToday)
-const monday = week ?? mondayOf(serverToday)
 const { season } = currentSeason()
 
-const airings = await loadPageData(Astro, {
-  key: `airing/${monday}`,
-  load: () => fetchAiringWeek(monday),
-  maxAge: 900,
-  swr: 3600,
-})
+// The browser loads the air times from AniList, so the page itself only changes with the date.
+Astro.cache.set({ maxAge: 900, swr: 3600 })
 
 const heading: [string, string] = week ? ['Week of', formatDay(week, 'D MMM')] : ['This', 'week']
 const title = week
@@ -38,6 +32,13 @@ const title = week
     url: new URL('/calendar', Astro.site),
   })}
 >
+  <link slot="head" rel="preconnect" href="https://graphql.anilist.co" crossorigin />
+  <link slot="head" rel="preconnect" href="https://s4.anilist.co" />
   <Band slot="band" season={season} title={heading} kanji="週" />
-  <CalendarView client:load week={week} serverToday={serverToday} initialAirings={airings} />
+  <noscript>
+    <p class:list={['pt-7', gutter]}>
+      <span class:list={['block', content]}>Turn on JavaScript to load the air times.</span>
+    </p>
+  </noscript>
+  <CalendarView client:load week={week} serverToday={serverToday} search={Astro.url.search} />
 </Layout>
