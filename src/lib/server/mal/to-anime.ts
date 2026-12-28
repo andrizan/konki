@@ -1,5 +1,5 @@
 import type { Anime } from '@/lib/anime'
-import { formatPartialDate, parsePartialDate } from '@/lib/date'
+import { formatPartialDate, parsePartialDate, partialDateOrder } from '@/lib/date'
 import { enumLabel } from '@/lib/labels'
 import { isSameSeason, type SeasonRef } from '@/lib/season'
 
@@ -54,6 +54,7 @@ export function toTitle(anime: MalTitle) {
 
 function toAnime(anime: MalAnime): Anime {
   const title = toTitle(anime)
+  const startDate = parsePartialDate(anime.start_date)
   return {
     ...title,
     id: anime.id,
@@ -61,7 +62,8 @@ function toAnime(anime: MalAnime): Anime {
     genres: title.genres.slice(0, 3),
     format: enumLabel(anime.media_type),
     source: enumLabel(anime.source),
-    release: formatPartialDate(parsePartialDate(anime.start_date)),
+    release: formatPartialDate(startDate),
+    releaseOrder: partialDateOrder(startDate),
     members: anime.num_list_users,
     status: enumLabel(anime.status),
   }

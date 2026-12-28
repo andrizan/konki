@@ -63,6 +63,13 @@ export function parsePartialDate(value = ''): PartialDate {
   return { year, month, day }
 }
 
+/**
+ * Number to sort by, for example 20261002. An unknown day or month counts as later than any known one, so "Oct 2026"
+ * follows the exact dates in October. Null when there is no date at all.
+ */
+export const partialDateOrder = ({ year, month, day }: PartialDate) =>
+  year ? year * 10_000 + (month ?? 13) * 100 + (day ?? 32) : null
+
 /** Release dates can be incomplete; show as much as is known. */
 export function formatPartialDate({ year, month, day }: PartialDate): string {
   if (!year) return 'TBA'

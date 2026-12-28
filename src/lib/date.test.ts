@@ -1,6 +1,16 @@
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { airTime, clock, dayKey, formatPartialDate, isDay, mondayOf, offsetLabel, parsePartialDate } from './date'
+import {
+  airTime,
+  clock,
+  dayKey,
+  formatPartialDate,
+  isDay,
+  mondayOf,
+  offsetLabel,
+  parsePartialDate,
+  partialDateOrder,
+} from './date'
 
 // 2026-12-28 17:30 UTC, already the next day in Jakarta (see TZ in vitest.config.ts).
 const EVENING_UTC = 1_798_479_000
@@ -37,6 +47,15 @@ test('incomplete release dates show what is known', () => {
   expect(formatPartialDate({ year: 2027, month: 1, day: null })).toBe('Jan 2027')
   expect(formatPartialDate({ year: 2027, month: null, day: null })).toBe('2027')
   expect(formatPartialDate({ year: null, month: null, day: null })).toBe('TBA')
+})
+
+const order = (value?: string) => partialDateOrder(parsePartialDate(value))
+
+test('incomplete release dates sort after the exact ones they could fall on', () => {
+  const sorted = ['2026-10-02', '2026-10-31', '2026-10', '2026-11-01', '2026', '2027-01-01'].map((day) => order(day))
+  expect(sorted).toEqual(sorted.toSorted((a, b) => Number(a) - Number(b)))
+  expect(new Set(sorted).size).toBe(6)
+  expect(order()).toBeNull()
 })
 
 test('partial dates are read from text', () => {

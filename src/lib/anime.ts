@@ -14,6 +14,8 @@ export type Anime = {
   format: string | null
   source: string | null
   release: string
+  /** The release date as a number to sort by, or null when it is not known. */
+  releaseOrder: number | null
   episodes: number | null
   minutes: number | null
   studios: string[]

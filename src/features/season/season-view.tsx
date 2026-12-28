@@ -14,7 +14,7 @@ import { paginate } from '@/lib/paginate'
 import { seasonLabel, type SeasonRef } from '@/lib/season'
 import { setUrlParams, useUrlParams } from '@/lib/use-url-params'
 
-import { filterAnime, readListParams } from './list'
+import { filterAnime, readListParams, sortAnime, valuesOf } from './list'
 import { SeasonPosters } from './season-posters'
 import { SeasonTable } from './season-table'
 import { SeasonToolbar } from './season-toolbar'
@@ -31,7 +31,7 @@ const NO_ANIME: Anime[] = []
 
 function SeasonList({ season, initialAnime, search }: SeasonViewProps) {
   const params = useUrlParams(search)
-  const { query, view, size, page } = readListParams(params)
+  const { query, sort, view, size, page, ...wanted } = readListParams(params)
   const listRef = useRef<HTMLElement>(null)
 
   const { data, isError, isFetching, refetch } = useQuery({
@@ -52,7 +52,16 @@ function SeasonList({ season, initialAnime, search }: SeasonViewProps) {
   })
 
   const label = `Anime of ${seasonLabel(season)}`
-  const matches = filterAnime(data ?? NO_ANIME, query)
+  const all = data ?? NO_ANIME
+  const formats = valuesOf(all, 'format')
+  const statuses = valuesOf(all, 'status')
+  // A link from another season can ask for a value that this season does not have.
+  const filters = {
+    query,
+    format: formats.find((value) => value === wanted.format) ?? null,
+    status: statuses.find((value) => value === wanted.status) ?? null,
+  }
+  const matches = sortAnime(filterAnime(all, filters), sort)
   const current = paginate(matches, page, size)
   const items = current.items.map((anime) => ({
     ...anime,
@@ -74,24 +83,34 @@ function SeasonList({ season, initialAnime, search }: SeasonViewProps) {
     if (matches.length === 0) {
       return (
         <Message
-          title="No titles match your search"
-          action={{ label: 'Clear search', onClick: () => setUrlParams({ q: null, page: null }, 'replace') }}
+          title="No titles match"
+          action={{
+            label: 'Clear search and filters',
+            onClick: () => setUrlParams({ q: null, format: null, status: null, page: null }, 'replace'),
+          }}
         >
-          Try a shorter title, a genre, or a studio name.
+          Try a shorter title, a genre, or a studio name, or another format or status.
         </Message>
       )
     }
-    const List = view === 'posters' ? SeasonPosters : SeasonTable
     return (
       <Reveal id={`${view}-${size}-${current.page}`}>
-        <List anime={items} label={label} />
+        {view === 'posters' ? <SeasonPosters anime={items} /> : <SeasonTable anime={items} label={label} sort={sort} />}
       </Reveal>
     )
   }
 
   return (
     <div className="flex flex-col gap-5">
-      <SeasonToolbar query={query} view={view} size={size} total={data ? matches.length : null} />
+      <SeasonToolbar
+        filters={filters}
+        formats={formats}
+        statuses={statuses}
+        sort={sort}
+        view={view}
+        size={size}
+        total={data ? matches.length : null}
+      />
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users scroll the wide table from here */}
       <section ref={listRef} tabIndex={0} aria-label={label} className="scroll-mt-5 overflow-x-auto">
         {renderList()}

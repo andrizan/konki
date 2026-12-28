@@ -42,5 +42,12 @@ test('missing AniList fields survive the mapping', () => {
     popularity: 0,
     status: null,
   }
-  expect(toAnime(media)).toMatchObject({ malId: null, nativeTitle: null, format: null, release: 'TBA', studios: [] })
+  expect(toAnime(media)).toMatchObject({
+    malId: null,
+    nativeTitle: null,
+    format: null,
+    release: 'TBA',
+    releaseOrder: null,
+    studios: [],
+  })
 })

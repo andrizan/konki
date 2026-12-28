@@ -5,6 +5,7 @@ import { Cover } from '@/components/ui/cover'
 import { TitleLink } from '@/components/ui/title-link'
 import type { Anime } from '@/lib/anime'
 
+import { type Sort, sortInfo } from './list'
 import { SourceLinks } from './source-links'
 
 const EAGER_ROWS = 4
@@ -80,8 +81,14 @@ const Row = ({ anime, eager }: { anime: Anime; eager: boolean }) => (
   </tr>
 )
 
+const ariaSort = (name: string, sort: Sort) => {
+  const { column, descending } = sortInfo(sort)
+  if (name !== column) return undefined
+  return descending ? 'descending' : 'ascending'
+}
+
 /** One table for every width: columns when there is room, stacked rows when there is not. */
-export const SeasonTable = ({ anime, label }: { anime: Anime[]; label: string }) => (
+export const SeasonTable = ({ anime, label, sort }: { anime: Anime[]; label: string; sort: Sort }) => (
   <table className="text-cell @max-wide:block @wide:w-full @wide:min-w-240 @wide:table-fixed @wide:border-separate @wide:border-spacing-0">
     <caption className="sr-only">{label}</caption>
     <thead className="hidden @wide:table-header-group">
@@ -90,6 +97,7 @@ export const SeasonTable = ({ anime, label }: { anime: Anime[]; label: string })
           <th
             key={name}
             scope="col"
+            aria-sort={ariaSort(name, sort)}
             className={`border-b border-line p-3 text-left text-meta font-bold text-mute ${width}`}
           >
             {name}

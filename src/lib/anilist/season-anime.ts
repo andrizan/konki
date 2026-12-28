@@ -1,5 +1,5 @@
 import type { Anime } from '@/lib/anime'
-import { formatPartialDate, type PartialDate } from '@/lib/date'
+import { formatPartialDate, type PartialDate, partialDateOrder } from '@/lib/date'
 import { enumLabel } from '@/lib/labels'
 import type { SeasonRef } from '@/lib/season'
 
@@ -53,6 +53,7 @@ export const toAnime = (media: SeasonMedia): Anime => ({
   format: enumLabel(media.format),
   source: enumLabel(media.source),
   release: formatPartialDate(media.startDate),
+  releaseOrder: partialDateOrder(media.startDate),
   episodes: media.episodes,
   minutes: media.duration,
   studios: media.studios.nodes.map(({ name }) => name),
