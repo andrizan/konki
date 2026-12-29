@@ -11,7 +11,8 @@ type MalRelated = {
   relation_type_formatted: string
 }
 
-export type MalDetail = MalAnime & {
+export type MalDetail = Omit<MalAnime, 'studios'> & {
+  studios?: { id: number; name: string }[]
   end_date?: string
   synopsis?: string
   mean?: number
@@ -97,6 +98,7 @@ export function toDetail(anime: MalDetail): AnimeDetail {
     season: anime.start_season ?? null,
     format: enumLabel(anime.media_type),
     source: enumLabel(anime.source),
+    studioPages: (anime.studios ?? []).map(({ id, name }) => ({ id, name })),
     rating: RATINGS[anime.rating ?? ''] ?? null,
     status,
     aired: toAired(status, anime.start_date, anime.end_date),

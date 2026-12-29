@@ -31,6 +31,8 @@ export const parseAnimeId = (value: string | undefined) => (/^[1-9]\d{0,6}$/.tes
 
 export const malUrl = (id: number) => `https://myanimelist.net/anime/${id}`
 
+export const malStudioUrl = (id: number) => `https://myanimelist.net/anime/producer/${id}`
+
 export const malCastUrl = (id: number) => `${malUrl(id)}/_/characters`
 
 export const malStaffUrl = (id: number) => `${malCastUrl(id)}#staff`

@@ -21,6 +21,8 @@ export type AnimeDetail = ListTitle & {
   season: SeasonRef | null
   format: Anime['format']
   source: Anime['source']
+  /** The same studios as in `studios`, with the ids of their pages on MyAnimeList. */
+  studioPages: { id: number; name: string }[]
   rating: string | null
   status: 'finished' | 'airing' | 'upcoming'
   /** For example "2 Oct to 18 Dec 2026". Null when there is no date yet. */

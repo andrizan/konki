@@ -2,30 +2,38 @@ import { Fragment, type ReactNode } from 'react'
 
 import { ExternalLink } from '@/components/ui/external-link'
 import { inlineLink } from '@/components/ui/styles'
-import { anilistUrl, malUrl } from '@/lib/anime'
+import { anilistUrl, malStudioUrl, malUrl } from '@/lib/anime'
 import type { AnimeDetail } from '@/lib/anime-detail'
 import { seasonPath, type SeasonRef } from '@/lib/season'
 import { searchWith } from '@/lib/use-url-params'
 
 import { describeFormat, formatCount } from './describe'
 
-type TagsProps = { field: 'genre' | 'studio'; values: string[]; season: SeasonRef | null }
+const Studios = ({ studios }: { studios: AnimeDetail['studioPages'] }) =>
+  studios.map(({ id, name }, index) => (
+    <Fragment key={id}>
+      {index > 0 && ', '}
+      <ExternalLink href={malStudioUrl(id)} className={inlineLink}>
+        {name}
+      </ExternalLink>
+    </Fragment>
+  ))
 
-/** Each value opens the season of the title, filtered on that value. */
-const Tags = ({ field, values, season }: TagsProps) =>
-  values.map((value, index) => (
-    <Fragment key={value}>
+/** Each genre opens the season of the title, filtered on that genre. */
+const Genres = ({ genres, season }: { genres: string[]; season: SeasonRef | null }) =>
+  genres.map((genre, index) => (
+    <Fragment key={genre}>
       {index > 0 && ', '}
       {season ? (
         <a
-          href={seasonPath(season) + searchWith(new URLSearchParams(), { [field]: value })}
+          href={seasonPath(season) + searchWith(new URLSearchParams(), { genre })}
           rel="nofollow"
           className={inlineLink}
         >
-          {value}
+          {genre}
         </a>
       ) : (
-        value
+        genre
       )}
     </Fragment>
   ))
@@ -35,13 +43,13 @@ const siteLink = `${inlineLink} inline-flex min-h-control items-center`
 type FactsProps = { anime: AnimeDetail; season: SeasonRef | null; anilistId: number | null }
 
 export function Facts({ anime, season, anilistId }: FactsProps) {
-  const { studios, genres, status } = anime
+  const { studioPages, genres, status } = anime
   const facts: [string, ReactNode][] = [
     ['Format', describeFormat(anime)],
     [status === 'finished' ? 'Aired' : 'Airs', anime.aired],
-    ['Studio', studios.length > 0 && <Tags field="studio" values={studios} season={season} />],
+    ['Studio', studioPages.length > 0 && <Studios studios={studioPages} />],
     ['Source', anime.source],
-    ['Genres', genres.length > 0 && <Tags field="genre" values={genres} season={season} />],
+    ['Genres', genres.length > 0 && <Genres genres={genres} season={season} />],
     ['Rating', anime.rating],
     ['Members', formatCount(anime.members)],
   ]
