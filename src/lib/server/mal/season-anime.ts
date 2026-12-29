@@ -4,8 +4,8 @@ import type { SeasonRef } from '@/lib/season'
 import { mal } from './client'
 import { FIELDS, type MalAnime, toSeasonList } from './to-anime'
 
-/** Every anime that starts in a season, most popular first. */
-export async function fetchSeasonAnime(season: SeasonRef): Promise<Anime[]> {
+/** The list of a season as MyAnimeList sends it, most popular first. */
+export async function fetchSeason(season: SeasonRef): Promise<MalAnime[]> {
   const response = await mal(`/anime/season/${season.year}/${season.season}`, {
     params: {
       sort: 'anime_num_list_users',
@@ -17,8 +17,9 @@ export async function fetchSeasonAnime(season: SeasonRef): Promise<Anime[]> {
     },
   })
   const { data }: { data: { node: MalAnime }[] } = await response.json()
-  return toSeasonList(
-    data.map(({ node }) => node),
-    season,
-  )
+  return data.map(({ node }) => node)
 }
+
+/** Every anime that starts in a season, most popular first. */
+export const fetchSeasonAnime = async (season: SeasonRef): Promise<Anime[]> =>
+  toSeasonList(await fetchSeason(season), season)

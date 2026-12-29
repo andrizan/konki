@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { sectionTitle } from '@/components/ui/styles'
 import { fetchExtras } from '@/lib/anilist/anime-extras'
 import type { AnimeDetail } from '@/lib/anime-detail'
+import type { Broadcaster } from '@/lib/broadcaster'
 import type { SeasonRef } from '@/lib/season'
 
 import { Cast } from './cast'
@@ -27,6 +28,8 @@ type AnimeViewProps = {
   anime: AnimeDetail
   /** Null when the season has no page on this site. */
   season: SeasonRef | null
+  /** Official broadcasters in Indonesia. */
+  broadcasters: Broadcaster[]
 }
 
 const Score = ({ score, scores, rank, members }: AnimeDetail) => (
@@ -62,7 +65,7 @@ const Synopsis = ({ synopsis, credit }: AnimeDetail) => (
   </section>
 )
 
-function AnimeSections({ anime, season }: AnimeViewProps) {
+function AnimeSections({ anime, season, broadcasters }: AnimeViewProps) {
   // Undefined while it loads or when it failed, null when AniList does not have the title.
   const {
     data: extras,
@@ -98,7 +101,11 @@ function AnimeSections({ anime, season }: AnimeViewProps) {
           <EpisodeStrip anime={anime} extras={extras} hasFailed={hasFailed} />
           <div className="flex flex-wrap gap-x-14 gap-y-9">
             <Synopsis {...anime} />
-            <Streaming services={extras === null ? [] : extras?.streaming} hasFailed={hasFailed} />
+            <Streaming
+              services={extras === null ? [] : extras?.streaming}
+              hasFailed={hasFailed}
+              broadcasters={broadcasters}
+            />
           </div>
         </div>
 

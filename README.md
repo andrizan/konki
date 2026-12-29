@@ -4,7 +4,7 @@ Seasonal anime, a page for every title, a weekly airing calendar, and your MyAni
 "this season".
 
 Seasons and titles come from [MyAnimeList](https://myanimelist.net), air times, cast, and staff from
-[AniList](https://anilist.co).
+[AniList](https://anilist.co). Official broadcasters in Indonesia come from [DB Tontonan](https://db.silveryasha.id).
 
 ## Development
 
@@ -26,6 +26,14 @@ MAL_CLIENT_SECRET=...
 Without them login does not work, the server answers 503 on season and title pages, and the browser loads seasons from
 AniList.
 
+Broadcasters are kept in a D1 database. Locally it starts empty. Create the table with the database id from
+`cloudflare.config.ts`, then start the dev server and run the schedule once for the current season:
+
+```sh
+pnpm exec cf d1 migrations apply <database id> --local
+curl "http://localhost:4321/cdn-cgi/local/scheduled?time=0"
+```
+
 | Command           | What it does                                             |
 | ----------------- | -------------------------------------------------------- |
 | `pnpm dev`        | Dev server on http://localhost:4321                      |
@@ -38,14 +46,16 @@ AniList.
 ## Structure
 
 ```
+migrations/     Tables of the D1 database.
 src/
   pages/        Routes. Load data and set caching here, nothing else.
   features/     One folder per feature (season, anime, calendar, my-list, profile): components, logic, and tests together.
   components/   Shared by features: layout, theme, account, my-list controls, and ui.
   layouts/      HTML shell, metadata, and fonts.
   lib/          Code without UI: AniList client, list state, dates, seasons, URL state, SEO.
-  lib/server/   Runs on the server only: MyAnimeList client, login session, and page data.
+  lib/server/   Runs on the server only: MyAnimeList client, broadcasters, login session, and page data.
   styles/       Design tokens and fonts.
+  worker.ts     Entry point of the Worker: pages, and the nightly schedule.
 ```
 
 Good to know:
@@ -59,6 +69,9 @@ Good to know:
 - **Title pages** (`/anime/<MyAnimeList id>`) use one field that MyAnimeList does not document: `videos`. If it goes away,
   the trailer from AniList takes its place. AniList does not know the MyAnimeList ids of characters, voice actors, and
   staff, so their links search MyAnimeList by name.
+- **Broadcasters in Indonesia** are copied from DB Tontonan at midnight in Jakarta, one season per run: the current, next,
+  and previous one, plus one older season that changes every night. Its API needs an approved key, so the season
+  page is read instead. Only entries that it marks as official are kept. When a run fails, the last data stays.
 - **Links to other sites** use `src/components/ui/external-link.tsx`, which opens a new tab and says so.
 - **Login** has no database. The MyAnimeList tokens live in an encrypted cookie, sealed with a key made from
   `MAL_CLIENT_SECRET`. A new secret signs everyone out.

@@ -8,7 +8,7 @@ export type MalTitle = {
   id: number
   title: string
   main_picture?: { medium: string; large: string }
-  alternative_titles?: { en?: string; ja?: string }
+  alternative_titles?: { en?: string; ja?: string; synonyms?: string[] }
   genres?: { name: string }[]
   num_episodes: number
   average_episode_duration?: number

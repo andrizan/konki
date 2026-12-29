@@ -4,6 +4,7 @@ import { button, content, gutter } from '@/components/ui/styles'
 import Layout from '@/layouts/layout.astro'
 import { animePath, malUrl } from '@/lib/anime'
 import type { AnimeDetail } from '@/lib/anime-detail'
+import type { Broadcaster } from '@/lib/broadcaster'
 import { currentSeason, parseSeason, seasonLabel, seasonPath } from '@/lib/season'
 import { breadcrumbJsonLd } from '@/lib/seo'
 
@@ -15,9 +16,10 @@ type Props = {
   id: number
   /** Null when the server could not reach MyAnimeList. */
   anime: AnimeDetail | null
+  broadcasters: Broadcaster[]
 }
 
-const { id, anime } = Astro.props
+const { id, anime, broadcasters } = Astro.props
 const season = anime?.season ?? currentSeason()
 // Very old and far away seasons have no page.
 const listed = parseSeason(String(anime?.season?.year), anime?.season?.season)
@@ -45,7 +47,7 @@ const jsonLd = anime
   <div class:list={['pt-7 pb-12', gutter]}>
     <div class={content}>
       {anime ? (
-        <AnimeView client:load anime={anime} season={listed} />
+        <AnimeView client:load anime={anime} season={listed} broadcasters={broadcasters} />
       ) : (
         <div class="flex flex-col items-start gap-5 py-6">
           <p>MyAnimeList did not answer. It usually comes back within a few minutes.</p>
