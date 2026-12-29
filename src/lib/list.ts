@@ -64,8 +64,12 @@ export const toPlanned = (malId: number, anime: ListTitle): ListEntry => ({
 export const isFollowed = (entry: ListEntry | undefined): entry is ListEntry =>
   entry !== undefined && entry.status !== 'dropped'
 
+/** Completed means every episode was watched, so the episodes can only change after the status does. */
+export const hasLockedEpisodes = (entry: ListEntry) => entry.status === 'completed'
+
 /** Watching the last episode completes a title, and the first one starts it. */
 export function withWatched<Entry extends ListEntry>(entry: Entry, watched: number, today: string): Entry {
+  if (hasLockedEpisodes(entry)) return entry
   if (entry.episodes !== null && watched >= entry.episodes) {
     return { ...entry, watched: entry.episodes, status: 'completed', finishedOn: entry.finishedOn ?? today }
   }
@@ -73,7 +77,7 @@ export function withWatched<Entry extends ListEntry>(entry: Entry, watched: numb
   return { ...entry, watched: Math.max(0, watched), status }
 }
 
-/** Completed means every episode was watched. The finish date stays unknown, because it may be long ago. */
+/** Completing a title fills in its episodes. The finish date stays unknown, because it may be long ago. */
 export const withStatus = <Entry extends ListEntry>(entry: Entry, status: ListStatus): Entry => ({
   ...entry,
   status,

@@ -6,7 +6,7 @@ import { button } from '@/components/ui/styles'
 import { TitleLink } from '@/components/ui/title-link'
 import type { NextEpisode } from '@/lib/anilist/next-episodes'
 import { airTime, today } from '@/lib/date'
-import { type ListEntry, SCORES, statusName, withStatus, withWatched } from '@/lib/list'
+import { hasLockedEpisodes, type ListEntry, SCORES, statusName, withStatus, withWatched } from '@/lib/list'
 
 const step =
   'grid h-full w-control place-items-center rounded-control -outline-offset-4! enabled:hover:bg-bg disabled:cursor-default disabled:text-mute disabled:opacity-50'
@@ -20,10 +20,11 @@ type EntryRowProps = {
 
 export function EntryRow({ entry, next, eager, onChange }: EntryRowProps) {
   const { title, nativeTitle, episodes, watched, score, status } = entry
+  const isLocked = hasLockedEpisodes(entry)
 
   function setWatched(count: number) {
     const after = withWatched(entry, count, today('device'))
-    const isFinished = after.status === 'completed' && status !== 'completed'
+    const isFinished = after.status === 'completed'
     onChange(after, isFinished ? 'Finished, moved to Completed' : `Saved, episode ${after.watched}`)
   }
 
@@ -46,8 +47,16 @@ export function EntryRow({ entry, next, eager, onChange }: EntryRowProps) {
         </div>
       </div>
       <fieldset className="flex h-control items-center rounded-control border border-mute bg-card">
-        <legend className="sr-only">Episodes watched, {title}</legend>
-        <button type="button" className={step} disabled={watched === 0} onClick={() => setWatched(watched - 1)}>
+        <legend className="sr-only">
+          Episodes watched, {title}
+          {isLocked && '. Locked, change the status to edit them.'}
+        </legend>
+        <button
+          type="button"
+          className={step}
+          disabled={isLocked || watched === 0}
+          onClick={() => setWatched(watched - 1)}
+        >
           <Minus aria-hidden="true" size={18} />
           <span className="sr-only">One episode less</span>
         </button>
@@ -57,7 +66,7 @@ export function EntryRow({ entry, next, eager, onChange }: EntryRowProps) {
         <button
           type="button"
           className={step}
-          disabled={episodes !== null && watched >= episodes}
+          disabled={isLocked || (episodes !== null && watched >= episodes)}
           onClick={() => setWatched(watched + 1)}
         >
           <Plus aria-hidden="true" size={18} />

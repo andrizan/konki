@@ -114,14 +114,9 @@ test('marking an episode covers all earlier ones, and marking it again takes it 
   })
 })
 
-test('the last episode completes a title, and taking one back reopens it', () => {
+test('the last episode completes a title', () => {
   expect(markEpisode(entry(), 12, TODAY)).toMatchObject({
     after: { watched: 12, status: 'completed', finishedOn: TODAY },
     notice: 'Finished, moved to Completed',
-  })
-  const completed = entry({ status: 'completed', watched: 12, finishedOn: '2020-01-01' })
-  expect(markEpisode(completed, 12, TODAY)).toMatchObject({
-    after: { watched: 11, status: 'watching', finishedOn: '2020-01-01' },
-    notice: 'Moved to Watching, episode 11',
   })
 })

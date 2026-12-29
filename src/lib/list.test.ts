@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { isFollowed, type ListEntry, toPlanned, toUpdate, withStatus, withWatched } from './list'
+import { hasLockedEpisodes, isFollowed, type ListEntry, toPlanned, toUpdate, withStatus, withWatched } from './list'
 
 const TODAY = '2026-12-28'
 
@@ -27,6 +27,16 @@ test('the last episode completes a title', () => {
     finishedOn: TODAY,
   })
   expect(withWatched(entry({ watched: 11, finishedOn: '2020-01-01' }), 12, TODAY).finishedOn).toBe('2020-01-01')
+})
+
+test('the episodes of a completed title are locked until its status changes', () => {
+  const completed = entry({ status: 'completed', watched: 12, finishedOn: '2020-01-01' })
+  expect(hasLockedEpisodes(completed)).toBe(true)
+  expect(withWatched(completed, 11, TODAY)).toEqual(completed)
+
+  const reopened = withStatus(completed, 'watching')
+  expect(hasLockedEpisodes(reopened)).toBe(false)
+  expect(withWatched(reopened, 11, TODAY)).toMatchObject({ status: 'watching', watched: 11 })
 })
 
 test('the first episode moves a planned title to watching', () => {

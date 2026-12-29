@@ -3,7 +3,7 @@ import { Check } from 'lucide-react'
 import { useMyList } from '@/components/my-list/my-list-provider'
 import type { Airing } from '@/lib/anilist/airing'
 import { isPast, today } from '@/lib/date'
-import { isFollowed, withWatched } from '@/lib/list'
+import { hasLockedEpisodes, isFollowed, withWatched } from '@/lib/list'
 
 /** Marks an aired episode as watched. Only shows from the person's own list have this button. */
 export function WatchedButton({ airing }: { airing: Airing }) {
@@ -13,12 +13,12 @@ export function WatchedButton({ airing }: { airing: Airing }) {
   if (!isFollowed(entry)) return null
   if (!isPast(airing.airsAt)) return <p className="text-meta text-mute">On your list</p>
 
-  const isWatched = entry.watched >= lastEpisode
+  const isWatched = hasLockedEpisodes(entry) || entry.watched >= lastEpisode
 
   function markWatched() {
     if (!entry || isWatched) return
     const next = withWatched(entry, lastEpisode, today('device'))
-    const isFinished = next.status === 'completed' && entry.status !== 'completed'
+    const isFinished = next.status === 'completed'
     store.change(entry.malId, next, isFinished ? 'Finished, moved to Completed' : `Saved, episode ${lastEpisode}`)
   }
 

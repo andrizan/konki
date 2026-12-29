@@ -6,6 +6,7 @@ import { field, sectionTitle } from '@/components/ui/styles'
 import { type AnimeExtras, fetchAirTimes } from '@/lib/anilist/anime-extras'
 import type { AnimeDetail } from '@/lib/anime-detail'
 import { dayKey, formatDay, offsetLabel, today } from '@/lib/date'
+import { hasLockedEpisodes } from '@/lib/list'
 
 import {
   countEpisodes,
@@ -44,6 +45,7 @@ export function EpisodeStrip({ anime, extras, hasFailed }: EpisodeStripProps) {
   const { state, store } = useMyList()
   const [pickedPage, setPage] = useState<number | null>(null)
   const entry = state.entries.get(anime.malId)
+  const isLocked = entry !== undefined && hasLockedEpisodes(entry)
 
   // Without AniList nothing is held back, so progress can still be saved.
   const schedule = extras ?? (extras === null || hasFailed ? NO_SCHEDULE : null)
@@ -75,8 +77,18 @@ export function EpisodeStrip({ anime, extras, hasFailed }: EpisodeStripProps) {
     .join(', ')
   const columns = COLUMNS[known] ?? 'grid-cols-6 @desk:grid-cols-12'
 
+  function describeControls(): string | null {
+    if (!entry) return null
+    if (isLocked) return 'Completed titles are locked. Change the status to edit the episodes.'
+    if (!aired) return null
+    return entry.watched < aired
+      ? 'Press an episode to mark it and all earlier ones as watched.'
+      : 'Press an episode to change how far you have watched.'
+  }
+  const hint = describeControls()
+
   function mark(episode: number) {
-    if (!entry) return
+    if (!entry || isLocked) return
     const { after, notice } = markEpisode(entry, episode, today('device'))
     // Keeps the pressed button on the page when it was the last episode of a long show's page.
     setPage(page)
@@ -137,11 +149,13 @@ export function EpisodeStrip({ anime, extras, hasFailed }: EpisodeStripProps) {
             return (
               <li key={episode}>
                 {entry && kind === 'aired' ? (
+                  // Stays focusable when the last episode locks the title. A disabled button would drop the focus.
                   <button
                     type="button"
                     aria-pressed={episode <= entry.watched}
+                    aria-disabled={isLocked}
                     onClick={() => mark(episode)}
-                    className={`${cell} border-mute bg-card hover:border-ink hover:bg-bg aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg forced-colors:aria-pressed:bg-[Highlight]`}
+                    className={`${cell} border-mute bg-card not-aria-disabled:hover:border-ink not-aria-disabled:hover:bg-bg aria-disabled:cursor-default aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg forced-colors:aria-pressed:bg-[Highlight]`}
                   >
                     {content}
                   </button>
@@ -156,9 +170,7 @@ export function EpisodeStrip({ anime, extras, hasFailed }: EpisodeStripProps) {
           })}
         </ol>
       )}
-      {entry && entry.watched < (aired ?? 0) && (
-        <p className="text-[0.875rem] text-mute">Press an episode to mark it and all earlier ones as watched.</p>
-      )}
+      {hint && <p className="text-[0.875rem] text-mute">{hint}</p>}
     </section>
   )
 }

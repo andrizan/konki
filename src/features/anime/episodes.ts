@@ -75,12 +75,6 @@ export const pageOfEpisode = (episode: number, known: number) =>
 /** Marks an episode and all earlier ones as watched. The last watched one is taken back when it is marked again. */
 export function markEpisode(entry: ListEntry, episode: number, today: string): { after: ListEntry; notice: string } {
   const after = withWatched(entry, entry.watched === episode ? episode - 1 : episode, today)
-  if (after.status === 'completed' && entry.status !== 'completed') {
-    return { after, notice: 'Finished, moved to Completed' }
-  }
-  const progress = after.watched > 0 ? `episode ${after.watched}` : 'no episodes watched'
-  if (entry.status === 'completed' && after.watched < entry.watched) {
-    return { after: { ...after, status: 'watching' }, notice: `Moved to Watching, ${progress}` }
-  }
-  return { after, notice: `Saved, ${progress}` }
+  if (after.status === 'completed') return { after, notice: 'Finished, moved to Completed' }
+  return { after, notice: `Saved, ${after.watched > 0 ? `episode ${after.watched}` : 'no episodes watched'}` }
 }
