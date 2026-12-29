@@ -155,7 +155,7 @@ export function EpisodeStrip({ anime, extras, hasFailed }: EpisodeStripProps) {
                     aria-pressed={episode <= entry.watched}
                     aria-disabled={isLocked}
                     onClick={() => mark(episode)}
-                    className={`${cell} border-mute bg-card not-aria-disabled:hover:border-ink not-aria-disabled:hover:bg-bg aria-disabled:cursor-default aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg forced-colors:aria-pressed:bg-[Highlight]`}
+                    className={`${cell} border-mute bg-card not-aria-disabled:hover:border-ink not-aria-disabled:not-aria-pressed:hover:bg-bg aria-disabled:cursor-default aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg forced-colors:aria-pressed:bg-[Highlight]`}
                   >
                     {content}
                   </button>
