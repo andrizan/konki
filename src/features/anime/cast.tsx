@@ -2,7 +2,7 @@ import { Cover } from '@/components/ui/cover'
 import { ExternalLink } from '@/components/ui/external-link'
 import { inlineLink, sectionTitle, textLink } from '@/components/ui/styles'
 import type { AnimeExtras } from '@/lib/anilist/anime-extras'
-import { malCastUrl, malPersonUrl } from '@/lib/anime'
+import { malCastUrl, malCharacterUrl, malPersonUrl } from '@/lib/anime'
 
 import { useMore } from './use-more'
 
@@ -31,7 +31,9 @@ export function Cast({ malId, extras }: { malId: number; extras: AnimeExtras }) 
           >
             <Portrait image={image} />
             <div>
-              <p className="font-bold wrap-anywhere">{name}</p>
+              <ExternalLink href={malCharacterUrl(name)} className={`${textLink} font-bold wrap-anywhere`}>
+                {name}
+              </ExternalLink>
               <p className="text-meta text-mute">{role}</p>
             </div>
             {voice && (

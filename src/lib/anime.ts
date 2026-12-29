@@ -42,4 +42,8 @@ export const malStaffUrl = (id: number) => `${malCastUrl(id)}#staff`
 export const malPersonUrl = (name: string) =>
   `https://myanimelist.net/people.php?${new URLSearchParams({ cat: 'person', q: name })}`
 
+/** AniList does not know the MyAnimeList ids of characters either. The search lists the closest names first. */
+export const malCharacterUrl = (name: string) =>
+  `https://myanimelist.net/character.php?${new URLSearchParams({ cat: 'character', q: name })}`
+
 export const anilistUrl = (id: number) => `https://anilist.co/anime/${id}`

@@ -57,8 +57,8 @@ Good to know:
 - **AniList** is only called by the browser. It refuses requests from Cloudflare Workers, which a local run does not show.
   It allows 30 requests per minute per IP.
 - **Title pages** (`/anime/<MyAnimeList id>`) use one field that MyAnimeList does not document: `videos`. If it goes away,
-  the trailer from AniList takes its place. AniList does not know the MyAnimeList ids of voice actors and staff, so their
-  links search MyAnimeList by name.
+  the trailer from AniList takes its place. AniList does not know the MyAnimeList ids of characters, voice actors, and
+  staff, so their links search MyAnimeList by name.
 - **Links to other sites** use `src/components/ui/external-link.tsx`, which opens a new tab and says so.
 - **Login** has no database. The MyAnimeList tokens live in an encrypted cookie, sealed with a key made from
   `MAL_CLIENT_SECRET`. A new secret signs everyone out.
