@@ -5,6 +5,7 @@ import { ListBar } from '@/components/my-list/list-bar'
 import { loginAgain } from '@/components/my-list/login-again'
 import { MyListProvider, useMyList } from '@/components/my-list/my-list-provider'
 import { Providers } from '@/components/providers'
+import { ExternalLink } from '@/components/ui/external-link'
 import { LoadError, Message } from '@/components/ui/message'
 import { Pagination } from '@/components/ui/pagination'
 import { Reveal } from '@/components/ui/reveal'
@@ -79,9 +80,9 @@ function MyListEntries({ search }: MyListViewProps) {
     return (
       <>
         <p className="border-b border-line pb-4">
-          <a href={`https://myanimelist.net/profile/${encodeURIComponent(userName)}`} className={inlineLink}>
+          <ExternalLink href={`https://myanimelist.net/profile/${encodeURIComponent(userName)}`} className={inlineLink}>
             {userName}
-          </a>{' '}
+          </ExternalLink>{' '}
           on MyAnimeList
         </p>
         <section

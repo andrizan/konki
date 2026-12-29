@@ -49,7 +49,7 @@ export const toAnime = (media: SeasonMedia): Anime => ({
   title: media.title.romaji,
   nativeTitle: media.title.native === media.title.romaji ? null : media.title.native,
   cover: toCover(media.coverImage),
-  genres: media.genres.slice(0, 3),
+  genres: media.genres,
   format: enumLabel(media.format),
   source: enumLabel(media.source),
   release: formatPartialDate(media.startDate),

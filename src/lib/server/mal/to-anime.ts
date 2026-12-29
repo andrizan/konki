@@ -8,7 +8,7 @@ export type MalTitle = {
   id: number
   title: string
   main_picture?: { medium: string; large: string }
-  alternative_titles?: { ja?: string }
+  alternative_titles?: { en?: string; ja?: string }
   genres?: { name: string }[]
   num_episodes: number
   average_episode_duration?: number
@@ -21,15 +21,18 @@ export type MalAnime = MalTitle & {
   media_type: string
   status: string
   source?: string
+  rating?: string
   num_list_users: number
 }
 
 /** The optional fields above. MyAnimeList only sends what is asked for. */
 export const FIELDS =
-  'alternative_titles,start_date,start_season,genres,media_type,status,num_episodes,average_episode_duration,source,studios,num_list_users'
+  'alternative_titles,start_date,start_season,genres,media_type,status,num_episodes,average_episode_duration,source,rating,studios,num_list_users'
 
 // Music videos, commercials, and promotional videos would bury the shows.
-const SKIPPED_TYPES = new Set(['music', 'cm', 'pv'])
+export const SKIPPED_TYPES = new Set(['music', 'cm', 'pv'])
+
+export const isAdult = ({ rating }: { rating?: string }) => rating === 'rx'
 
 // Every medium picture is 225 pixels wide. Large ones are 600 pixels high, which makes most of them 425 wide.
 const toCover = (picture: MalAnime['main_picture']) =>
@@ -53,13 +56,11 @@ export function toTitle(anime: MalTitle) {
 }
 
 function toAnime(anime: MalAnime): Anime {
-  const title = toTitle(anime)
   const startDate = parsePartialDate(anime.start_date)
   return {
-    ...title,
+    ...toTitle(anime),
     id: anime.id,
     anilistId: null,
-    genres: title.genres.slice(0, 3),
     format: enumLabel(anime.media_type),
     source: enumLabel(anime.source),
     release: formatPartialDate(startDate),
@@ -73,7 +74,10 @@ function toAnime(anime: MalAnime): Anime {
 export const toSeasonList = (anime: MalAnime[], season: SeasonRef): Anime[] =>
   anime
     .filter(
-      ({ start_season, media_type }) =>
-        start_season && isSameSeason(start_season, season) && !SKIPPED_TYPES.has(media_type),
+      (item) =>
+        item.start_season &&
+        isSameSeason(item.start_season, season) &&
+        !SKIPPED_TYPES.has(item.media_type) &&
+        !isAdult(item),
     )
     .map(toAnime)

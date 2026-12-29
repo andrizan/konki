@@ -36,6 +36,8 @@
 
   /* Layout breakpoint (760px), used as @wide: and measured on the container, not the viewport. */
   --container-wide: 47.5rem;
+  /* Second breakpoint (1080px), for pages with two columns side by side. */
+  --container-desk: 67.5rem;
   --container-content: 82rem;
 }
 
@@ -49,6 +51,18 @@
       @slot;
     }
   }
+}
+
+/*
+ * The dark theme for one element, whatever the theme of the page. Setting only `color-scheme` works on the dev server but
+ * not in the build, which replaces light-dark() with variables that get their value on the root.
+ */
+@utility always-dark {
+  --color-card: #1e222c;
+  --color-ink: #eef0f4;
+  --color-mute: #a2a8b5;
+
+  color-scheme: dark;
 }
 
 /* Matches when the visitor is logged in, see components/account. */
@@ -111,6 +125,15 @@
   }
   .bg-band :focus-visible {
     @apply outline-on-band;
+  }
+
+  /* Scrolling in a dialog, or next to it, must not move the page behind it. */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
   }
 
   button,

@@ -1,5 +1,6 @@
 ---
 import Band from '@/components/layout/band.astro'
+import { ExternalLink } from '@/components/ui/external-link'
 import { content, gutter, inlineLink } from '@/components/ui/styles'
 import Layout from '@/layouts/layout.astro'
 import { currentSeason } from '@/lib/season'
@@ -38,7 +39,7 @@ const cookies = [
       ]}
     >
       <p>
-        Konki has no accounts and no database. You can browse everything without logging in. Last updated on 28 December
+        Konki has no accounts and no database. You can browse everything without logging in. Last updated on 29 December
         2026.
       </p>
 
@@ -85,11 +86,16 @@ const cookies = [
       <h2>Other services</h2>
       <ul>
         <li>
-          <strong>MyAnimeList</strong> provides the titles and your list. Your browser loads cover images from it.
+          <strong>MyAnimeList</strong> provides the titles and your list. Your browser loads covers and pictures from
+          it.
         </li>
         <li>
-          <strong>AniList</strong> provides air times. Your browser asks it directly. On My list it asks about the
-          titles you are watching, without your name.
+          <strong>AniList</strong> provides air times, cast, staff, and recommendations. Your browser asks it directly
+          and loads pictures from it. On My list it asks about the titles you are watching, without your name.
+        </li>
+        <li>
+          <strong>YouTube</strong> has the trailers. Your browser loads their preview pictures from it when you scroll
+          to them. The player itself, from youtube-nocookie.com, only loads after you press play.
         </li>
         <li>
           <strong>Cloudflare</strong> runs the site. It handles your IP address to deliver pages, and keeps request logs
@@ -112,9 +118,9 @@ const cookies = [
       <h2>Questions</h2>
       <p>
         Open an issue on{' '}
-        <a href="https://github.com/andrizan/konki/issues" class={inlineLink}>
-          GitHub
-        </a>
+        <ExternalLink href="https://github.com/andrizan/konki/issues" className={inlineLink}>
+          {'GitHub'}
+        </ExternalLink>
         . The source code is there too, so you can check all of this.
       </p>
     </div>

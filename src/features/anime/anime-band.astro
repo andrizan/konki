@@ -1,0 +1,65 @@
+---
+import TopBar from '@/components/layout/top-bar.astro'
+import { content, gutter } from '@/components/ui/styles'
+import type { AnimeDetail } from '@/lib/anime-detail'
+import { seasonInfo, seasonLabel, seasonPath } from '@/lib/season'
+import type { SeasonRef } from '@/lib/season'
+
+import { titleSizes } from './heading'
+
+type Props = {
+  season: SeasonRef
+  /** The same season when it has a page. */
+  listed: SeasonRef | null
+  anime: AnimeDetail | null
+}
+
+const { season, listed, anime } = Astro.props
+const title = anime?.title ?? 'Can’t load this title right now'
+---
+
+<header class:list={['bg-band text-on-band', gutter]}>
+  <div class:list={[content, 'flex flex-col gap-5']}>
+    <TopBar season={season.season} />
+    {/* The space on the left belongs to the cover, which starts here and ends on the page below. */}
+    <div
+      class:list={[
+        'flex justify-between @max-wide:flex-col @wide:items-end @wide:gap-10 @wide:pb-9',
+        anime ? '@wide:min-h-60 @wide:pl-60 @desk:min-h-78 @desk:pl-82' : '@max-wide:pb-6',
+      ]}
+    >
+      <div class="flex min-w-0 flex-col items-start gap-2.5">
+        {anime?.season && (
+          <p class="flex min-h-control items-center font-bold">
+            {listed ? (
+              <a href={seasonPath(listed)} class="inline-flex min-h-control items-center underline underline-offset-4">
+                {seasonLabel(listed)}
+              </a>
+            ) : (
+              seasonLabel(anime.season)
+            )}
+          </p>
+        )}
+        <h1
+          style={titleSizes(title)}
+          class="font-display text-[length:clamp(1.375rem,var(--title-phone),var(--title-max))] leading-[1.08] text-balance wrap-break-word @wide:text-[length:clamp(1.375rem,var(--title-wide),var(--title-max))]"
+        >
+          {title}
+        </h1>
+        {anime && (
+          <p class="mt-1 flex flex-wrap gap-x-6 gap-y-0.5 text-[1.0625rem] leading-snug">
+            {anime.nativeTitle && <span lang="ja">{anime.nativeTitle}</span>}
+            {anime.englishTitle && <span>{anime.englishTitle}</span>}
+          </p>
+        )}
+      </div>
+      <span
+        lang="ja"
+        aria-hidden="true"
+        class="pointer-events-none shrink-0 font-display text-band-kanji select-none @max-wide:h-22 @max-wide:self-end @max-wide:overflow-hidden @max-wide:text-[7rem] @max-wide:leading-22 @wide:text-[length:min(19cqw,16.5rem)] @wide:leading-[0.95]"
+      >
+        {seasonInfo(season.season).kanji}
+      </span>
+    </div>
+  </div>
+</header>

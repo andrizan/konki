@@ -1,10 +1,8 @@
 ---
-import ThemeToggle from '@/components/theme/theme-toggle.astro'
 import { content, gutter } from '@/components/ui/styles'
-import { currentSeason, nextSeason, seasonPath } from '@/lib/season'
 import type { SeasonId } from '@/lib/season'
 
-import Logo from './logo.astro'
+import TopBar from './top-bar.astro'
 
 type Props = {
   season: SeasonId
@@ -13,53 +11,11 @@ type Props = {
 }
 
 const { season, title, kanji } = Astro.props
-
-const account =
-  'inline-flex h-control items-center rounded-full bg-on-band px-5 font-bold text-on-band-ink hover:underline'
-
-const next = seasonPath(nextSeason(currentSeason()))
-const path = Astro.url.pathname
-const onSeason = path === '/' || (path.startsWith('/season/') && path !== next)
-
-const links = [
-  { label: 'Seasonal', href: '/', active: onSeason },
-  { label: 'Next season', href: next, active: path === next },
-  { label: 'Calendar', href: '/calendar', active: path === '/calendar' },
-  { label: 'My list', href: '/my-list', active: path === '/my-list' },
-  { label: 'Profile', href: '/profile', active: path === '/profile' },
-]
 ---
 
 <header class:list={['bg-band text-on-band', gutter]}>
   <div class:list={[content, 'flex flex-col gap-8']}>
-    <div class="flex flex-wrap items-center justify-between gap-x-7 gap-y-2 pt-5 font-bold">
-      <Logo season={season} />
-      <nav
-        aria-label="Main"
-        class="flex gap-7 @max-wide:order-last @max-wide:w-full @max-wide:justify-between @max-wide:gap-2 @max-wide:text-[clamp(0.8125rem,3.7cqw,1rem)] @wide:ml-auto"
-      >
-        {links.map(({ label, href, active }) => (
-          <a
-            href={href}
-            aria-current={href === path ? 'page' : active ? 'true' : undefined}
-            class="inline-flex min-h-control items-center decoration-3 underline-offset-8 hover:underline aria-[current]:underline"
-          >
-            {label}
-          </a>
-        ))}
-      </nav>
-      <div class="flex items-center gap-3">
-        <a href="/my-list" class:list={[account, 'signed-in:hidden']}>
-          Log in
-        </a>
-        <form method="post" action="/auth/logout" class="hidden signed-in:block">
-          <button type="submit" class={account}>
-            Log out
-          </button>
-        </form>
-        <ThemeToggle />
-      </div>
-    </div>
+    <TopBar season={season} />
     <div class="flex items-end justify-between gap-2">
       <h1 class="font-display text-hero leading-none">
         {title[0]}

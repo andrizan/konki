@@ -6,9 +6,7 @@ import { button } from '@/components/ui/styles'
 import { TitleLink } from '@/components/ui/title-link'
 import type { NextEpisode } from '@/lib/anilist/next-episodes'
 import { airTime, today } from '@/lib/date'
-import { type ListEntry, statusName, withStatus, withWatched } from '@/lib/list'
-
-const SCORES = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+import { type ListEntry, SCORES, statusName, withStatus, withWatched } from '@/lib/list'
 
 const step =
   'grid h-full w-control place-items-center rounded-control -outline-offset-4! enabled:hover:bg-bg disabled:cursor-default disabled:text-mute disabled:opacity-50'

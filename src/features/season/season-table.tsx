@@ -5,8 +5,9 @@ import { Cover } from '@/components/ui/cover'
 import { TitleLink } from '@/components/ui/title-link'
 import type { Anime } from '@/lib/anime'
 
-import { type Sort, sortInfo } from './list'
+import { shownGenres, type Sort, sortInfo } from './list'
 import { SourceLinks } from './source-links'
+import { type TagFilter, TagLinks } from './tag-links'
 
 const EAGER_ROWS = 4
 
@@ -43,7 +44,7 @@ const Cell = ({ children, note, unit }: CellProps) => (
   </td>
 )
 
-const Row = ({ anime, eager }: { anime: Anime; eager: boolean }) => (
+const Row = ({ anime, eager, filter }: { anime: Anime; eager: boolean; filter: TagFilter }) => (
   <tr className="@max-wide:relative @max-wide:flex @max-wide:min-h-33 @max-wide:flex-wrap @max-wide:content-start @max-wide:gap-x-1 @max-wide:border-b @max-wide:border-line @max-wide:py-3.5 @max-wide:pl-21.5 @wide:hover:bg-card">
     <th scope="row" className="text-left font-medium @max-wide:contents @wide:border-b @wide:border-line @wide:p-3">
       <div className="@max-wide:contents @wide:flex @wide:items-center @wide:gap-4">
@@ -60,7 +61,9 @@ const Row = ({ anime, eager }: { anime: Anime; eager: boolean }) => (
               {anime.nativeTitle}
             </span>
           )}
-          <span className="text-meta text-mute empty:hidden @max-wide:w-full">{anime.genres.join(', ')}</span>
+          <span className="text-meta text-mute empty:hidden @max-wide:w-full">
+            <TagLinks field="genre" values={shownGenres(anime.genres, filter.genre)} filter={filter} />
+          </span>
           <SourceLinks anime={anime} />
         </div>
       </div>
@@ -70,7 +73,7 @@ const Row = ({ anime, eager }: { anime: Anime; eager: boolean }) => (
     <Cell note={anime.minutes ? `${anime.minutes} min` : null} unit={anime.episodes === 1 ? 'episode' : 'episodes'}>
       {anime.episodes}
     </Cell>
-    <Cell>{anime.studios.join(', ')}</Cell>
+    <Cell>{anime.studios.length > 0 && <TagLinks field="studio" values={anime.studios} filter={filter} />}</Cell>
     <td className="hidden border-b border-line p-3 text-right tabular-nums @wide:table-cell">
       {members.format(anime.members)}
     </td>
@@ -87,8 +90,10 @@ const ariaSort = (name: string, sort: Sort) => {
   return descending ? 'descending' : 'ascending'
 }
 
+type SeasonTableProps = { anime: Anime[]; label: string; sort: Sort; filter: TagFilter }
+
 /** One table for every width: columns when there is room, stacked rows when there is not. */
-export const SeasonTable = ({ anime, label, sort }: { anime: Anime[]; label: string; sort: Sort }) => (
+export const SeasonTable = ({ anime, label, sort, filter }: SeasonTableProps) => (
   <table className="text-cell @max-wide:block @wide:w-full @wide:min-w-240 @wide:table-fixed @wide:border-separate @wide:border-spacing-0">
     <caption className="sr-only">{label}</caption>
     <thead className="hidden @wide:table-header-group">
@@ -107,7 +112,7 @@ export const SeasonTable = ({ anime, label, sort }: { anime: Anime[]; label: str
     </thead>
     <tbody className="@max-wide:block">
       {anime.map((item, index) => (
-        <Row key={item.id} anime={item} eager={index < EAGER_ROWS} />
+        <Row key={item.id} anime={item} eager={index < EAGER_ROWS} filter={filter} />
       ))}
     </tbody>
   </table>

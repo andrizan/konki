@@ -1,14 +1,20 @@
 import { useEffect, useRef } from 'react'
 
-import { button } from '@/components/ui/styles'
-import type { Anime } from '@/lib/anime'
-import { statusName, toPlanned, withStatus } from '@/lib/list'
+import { button, primaryButton } from '@/components/ui/styles'
+import { animePath } from '@/lib/anime'
+import { type ListTitle, statusName, toPlanned, withStatus } from '@/lib/list'
 
 import { StatusSelect } from './list-select'
 import { useMyList } from './my-list-provider'
 
+type ListControlProps = {
+  anime: ListTitle & { malId: number | null }
+  /** For the title a page is about: a filled button, and logging in leads back to that page. */
+  prominent?: boolean
+}
+
 /** Adds a title to the list, or changes the status of one that is already there. */
-export function ListControl({ anime }: { anime: Anime }) {
+export function ListControl({ anime, prominent = false }: ListControlProps) {
   const { signedIn, userName, state, store } = useMyList()
   const selectRef = useRef<HTMLSelectElement>(null)
   const justAdded = useRef(false)
@@ -23,11 +29,17 @@ export function ListControl({ anime }: { anime: Anime }) {
   const { malId, title } = anime
   if (malId === null) return null
 
+  const style = prominent ? primaryButton : `${button} w-full px-2!`
+
   if (!signedIn) {
     return (
       // The server renders this for everyone. Logged-in people never see it: their list is about to load.
-      <a href="/my-list" rel="nofollow" className={`${button} w-full px-2! signed-in:invisible`}>
-        Add to list
+      <a
+        href={prominent ? `/my-list?next=${animePath(malId)}` : '/my-list'}
+        rel="nofollow"
+        className={`${style} signed-in:invisible`}
+      >
+        {prominent ? 'Log in to add to list' : 'Add to list'}
         <span className="sr-only">: {title}</span>
       </a>
     )
@@ -49,7 +61,7 @@ export function ListControl({ anime }: { anime: Anime }) {
   return (
     <button
       type="button"
-      className={`${button} w-full px-2!`}
+      className={style}
       onClick={() => {
         justAdded.current = true
         store.change(malId, toPlanned(malId, anime), 'Added to Plan to watch')

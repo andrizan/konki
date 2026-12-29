@@ -1,5 +1,6 @@
-import { type Anime, anilistUrl, malUrl } from '@/lib/anime'
+import { type Anime, anilistUrl, animePath } from '@/lib/anime'
 
+import { ExternalLink } from './external-link'
 import { textLink } from './styles'
 
 type TitleLinkProps = {
@@ -7,12 +8,19 @@ type TitleLinkProps = {
   className?: string
 }
 
-/** Opens MyAnimeList, or AniList for titles that MyAnimeList does not have yet. */
-export const TitleLink = ({ anime, className = '' }: TitleLinkProps) => (
-  <a
-    href={malUrl(anime.malId) ?? anilistUrl(anime.anilistId) ?? undefined}
-    className={`${textLink} leading-snug font-bold text-pretty wrap-anywhere ${className}`}
-  >
-    {anime.title}
-  </a>
-)
+/** Opens the page of the title, or AniList for titles that MyAnimeList does not have yet. */
+export function TitleLink({ anime, className = '' }: TitleLinkProps) {
+  const style = `${textLink} leading-snug font-bold text-pretty wrap-anywhere ${className}`
+  if (anime.malId !== null) {
+    return (
+      <a href={animePath(anime.malId)} className={style}>
+        {anime.title}
+      </a>
+    )
+  }
+  return (
+    <ExternalLink href={anilistUrl(anime.anilistId ?? 0)} className={style}>
+      {anime.title}
+    </ExternalLink>
+  )
+}

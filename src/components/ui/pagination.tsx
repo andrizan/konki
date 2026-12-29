@@ -1,7 +1,7 @@
 import type { MouseEvent } from 'react'
 
 import { button } from '@/components/ui/styles'
-import { searchWith } from '@/lib/use-url-params'
+import { isPlainClick, searchWith } from '@/lib/use-url-params'
 
 type PaginationProps = {
   params: URLSearchParams
@@ -20,7 +20,7 @@ export function Pagination({ params, page, pageCount, onSelect }: PaginationProp
         rel={rel}
         className={`${button} w-28`}
         onClick={(event: MouseEvent) => {
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+          if (!isPlainClick(event)) return
           event.preventDefault()
           onSelect(target)
         }}

@@ -23,6 +23,23 @@ export type Anime = {
   status: string | null
 }
 
-export const malUrl = (id: number | null) => (id ? `https://myanimelist.net/anime/${id}` : null)
+/** The page of a title on this site. */
+export const animePath = (malId: number) => `/anime/${malId}`
 
-export const anilistUrl = (id: number | null) => (id ? `https://anilist.co/anime/${id}` : null)
+/** Reads an id from the address. Only the plain form counts, so every title has exactly one address. */
+export const parseAnimeId = (value: string | undefined) => (/^[1-9]\d{0,6}$/.test(value ?? '') ? Number(value) : null)
+
+export const malUrl = (id: number) => `https://myanimelist.net/anime/${id}`
+
+export const malCastUrl = (id: number) => `${malUrl(id)}/_/characters`
+
+export const malStaffUrl = (id: number) => `${malCastUrl(id)}#staff`
+
+/**
+ * Only AniList tells who worked on a title, and it does not know their MyAnimeList ids. This search opens the profile
+ * right away when the name is unique. Otherwise it lists everyone with that name.
+ */
+export const malPersonUrl = (name: string) =>
+  `https://myanimelist.net/people.php?${new URLSearchParams({ cat: 'person', q: name })}`
+
+export const anilistUrl = (id: number) => `https://anilist.co/anime/${id}`

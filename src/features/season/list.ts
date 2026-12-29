@@ -20,7 +20,15 @@ export const DEFAULT_SORT: Sort = 'members'
 
 export const sortInfo = (sort: Sort) => SORTS.find(({ value }) => value === sort) ?? SORTS[0]
 
-export type Filters = { query: string; format: string | null; status: string | null }
+export type Filters = {
+  query: string
+  format: string | null
+  status: string | null
+  genre: string | null
+  studio: string | null
+}
+
+export const NO_FILTERS: Filters = { query: '', format: null, status: null, genre: null, studio: null }
 
 const normalize = (text: string) =>
   text
@@ -29,11 +37,13 @@ const normalize = (text: string) =>
     .toLowerCase()
 
 /** Every word of the search must appear in the title, genres, or studios, in any order. */
-export function filterAnime(anime: Anime[], { query, format, status }: Filters): Anime[] {
+export function filterAnime(anime: Anime[], { query, format, status, genre, studio }: Filters): Anime[] {
   const words = normalize(query).split(/\s+/).filter(Boolean)
   return anime.filter((item) => {
     if (format !== null && item.format !== format) return false
     if (status !== null && item.status !== status) return false
+    if (genre !== null && !item.genres.includes(genre)) return false
+    if (studio !== null && !item.studios.includes(studio)) return false
     if (words.length === 0) return true
     const text = normalize([item.title, item.nativeTitle ?? '', ...item.genres, ...item.studios].join(' '))
     return words.every((word) => text.includes(word))
@@ -43,6 +53,15 @@ export function filterAnime(anime: Anime[], { query, format, status }: Filters):
 /** The choices of a filter: every value that occurs in the list. */
 export const valuesOf = (anime: Anime[], field: 'format' | 'status'): string[] =>
   [...new Set(anime.map((item) => item[field]).filter((value) => value !== null))].toSorted()
+
+/** Every genre or studio that occurs in the list. */
+export const tagsOf = (anime: Anime[], field: 'genres' | 'studios') => new Set(anime.flatMap((item) => item[field]))
+
+const SHOWN_GENRES = 3
+
+/** Rows have room for a few genres. The one the list is filtered on is always among them. */
+export const shownGenres = (genres: string[], picked: string | null) =>
+  genres.filter((genre, index) => index < SHOWN_GENRES || genre === picked)
 
 const names = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
 
@@ -70,9 +89,11 @@ export function readListParams(params: URLSearchParams) {
   const sort = params.get('sort')
   return {
     query: params.get('q') ?? '',
-    // Which formats and statuses exist depends on the season, so these two are checked against the list itself.
+    // Which of these exist depends on the season, so they are checked against the list itself.
     format: params.get('format'),
     status: params.get('status'),
+    genre: params.get('genre'),
+    studio: params.get('studio'),
     sort: SORTS.find(({ value }) => value === sort)?.value ?? DEFAULT_SORT,
     view,
     size: PAGE_SIZES.find((option) => option === size) ?? DEFAULT_PAGE_SIZE,

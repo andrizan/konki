@@ -11,13 +11,16 @@ export const websiteJsonLd = (home: URL): JsonLd => ({
   url: home.href,
 })
 
-export const breadcrumbJsonLd = (home: URL, page: { name: string; url: URL }): JsonLd => ({
+/** Pages from the top down, ending with the current one. */
+export const breadcrumbJsonLd = (home: URL, ...pages: { name: string; url: URL }[]): JsonLd => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: SITE_NAME, item: home.href },
-    { '@type': 'ListItem', position: 2, name: page.name, item: page.url.href },
-  ],
+  itemListElement: [{ name: SITE_NAME, url: home }, ...pages].map(({ name, url }, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name,
+    item: url.href,
+  })),
 })
 
 /** Safe to place inside a script element: "<" can no longer close the tag. */

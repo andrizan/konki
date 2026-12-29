@@ -8,14 +8,18 @@ export const LIST_STATUSES = [
   { id: 'dropped', name: 'Dropped' },
 ] as const
 
+/** The scores MyAnimeList accepts, best first. */
+export const SCORES = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+
 export type ListStatus = (typeof LIST_STATUSES)[number]['id']
 
 export const statusName = (status: ListStatus) => LIST_STATUSES.find(({ id }) => id === status)?.name ?? status
 
-type Title = Pick<Anime, 'title' | 'nativeTitle' | 'cover' | 'genres' | 'studios' | 'episodes' | 'minutes'>
+/** What the list needs to know about a title. */
+export type ListTitle = Pick<Anime, 'title' | 'nativeTitle' | 'cover' | 'genres' | 'studios' | 'episodes' | 'minutes'>
 
 /** One title on a MyAnimeList list, with what the person set on it. */
-export type ListEntry = Title & {
+export type ListEntry = ListTitle & {
   malId: number
   status: ListStatus
   /** 1 to 10, or 0 for no score. */
@@ -41,7 +45,7 @@ export type ListUpdate = {
 }
 
 /** The entry of a title that was just added. */
-export const toPlanned = (malId: number, anime: Title): ListEntry => ({
+export const toPlanned = (malId: number, anime: ListTitle): ListEntry => ({
   malId,
   title: anime.title,
   nativeTitle: anime.nativeTitle,

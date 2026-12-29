@@ -31,7 +31,7 @@ test('MyAnimeList fields become a season entry', () => {
       title: 'Sousou no Frieren',
       nativeTitle: '葬送のフリーレン',
       cover: { src: 'm.jpg', srcSet: 'm.jpg 225w, l.jpg 425w', color: null },
-      genres: ['Adventure', 'Drama', 'Fantasy'],
+      genres: ['Adventure', 'Drama', 'Fantasy', 'Shounen'],
       format: 'TV',
       source: 'Web manga',
       release: '2 Oct 2026',
@@ -54,6 +54,12 @@ test('only shows that start in the season are listed', () => {
     show({ id: 5, media_type: 'pv' }),
   ]
   expect(toSeasonList(shows, FALL).map(({ id }) => id)).toEqual([1])
+})
+
+test('adult titles are left out', () => {
+  expect(
+    toSeasonList([show({ id: 1, rating: 'rx' }), show({ id: 2, rating: 'r+' })], FALL).map(({ id }) => id),
+  ).toEqual([2])
 })
 
 test('zero and missing values count as unknown', () => {

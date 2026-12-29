@@ -13,6 +13,8 @@ export const gutter = 'px-[clamp(1.25rem,4.4cqw,4rem)]'
 
 export const content = 'mx-auto w-full max-w-content'
 
+export const sectionTitle = 'text-[1.375rem] leading-snug font-bold'
+
 export const inlineLink = 'underline underline-offset-3'
 
 export const textLink = 'underline-offset-4 hover:underline'

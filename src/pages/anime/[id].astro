@@ -1,0 +1,15 @@
+---
+import AnimePage from '@/features/anime/anime-page.astro'
+import { loadAnime } from '@/features/anime/load-anime'
+import { malUrl, parseAnimeId } from '@/lib/anime'
+
+const id = parseAnimeId(Astro.params.id)
+if (id === null) return Astro.rewrite('/404')
+
+const anime = await loadAnime(Astro, id)
+if (anime === 'missing') return Astro.rewrite('/404')
+// Konki has no pages for adult titles, but they can be on someone's list.
+if (anime === 'adult') return Astro.redirect(malUrl(id))
+---
+
+<AnimePage id={id} anime={anime} />

@@ -3,9 +3,11 @@ import { Cover } from '@/components/ui/cover'
 import { TitleLink } from '@/components/ui/title-link'
 import type { Anime } from '@/lib/anime'
 
+import { type TagFilter, TagLinks } from './tag-links'
+
 const EAGER_POSTERS = 5
 
-export const SeasonPosters = ({ anime }: { anime: Anime[] }) => (
+export const SeasonPosters = ({ anime, filter }: { anime: Anime[]; filter: TagFilter }) => (
   // Safari drops list semantics when bullets are removed, hence the explicit role.
   <ul
     role="list" // oxlint-disable-line jsx-a11y/no-redundant-roles
@@ -23,7 +25,7 @@ export const SeasonPosters = ({ anime }: { anime: Anime[] }) => (
         <p className="text-meta text-mute">
           {[item.format, item.release].filter(Boolean).join(', ')}
           <br />
-          {item.studios.join(', ')}
+          <TagLinks field="studio" values={item.studios} filter={filter} />
         </p>
         <div className="mt-auto">
           <ListControl anime={item} />

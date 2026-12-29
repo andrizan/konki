@@ -4,6 +4,8 @@ const LABELS: Record<string, string> = {
   TV_SPECIAL: 'TV special',
   OVA: 'OVA',
   ONA: 'ONA',
+  PV: 'PV',
+  CM: 'CM',
   '4_KOMA_MANGA': '4-koma manga',
   RELEASING: 'Airing',
   CURRENTLY_AIRING: 'Airing',

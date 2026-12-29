@@ -23,9 +23,9 @@ const isHome = Astro.url.pathname === '/'
 
 const label = seasonLabel(season)
 const { name, kanji, months } = seasonInfo(season.season)
-const { query, format, status, sort, page } = readListParams(Astro.url.searchParams)
+const { query, format, status, genre, studio, sort, page } = readListParams(Astro.url.searchParams)
 // Searches, filters, and other orders repeat titles that the plain pages already list.
-const isVariant = Boolean(query || format || status) || sort !== DEFAULT_SORT
+const isVariant = Boolean(query || format || status || genre || studio) || sort !== DEFAULT_SORT
 const pageSuffix = page > 1 ? `, page ${page}` : ''
 
 const title = isHome

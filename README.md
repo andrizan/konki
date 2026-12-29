@@ -1,8 +1,10 @@
 # Konki
 
-Seasonal anime, a weekly airing calendar, and your MyAnimeList in one place. 今期 (_konki_) means "this season".
+Seasonal anime, a page for every title, a weekly airing calendar, and your MyAnimeList in one place. 今期 (_konki_) means
+"this season".
 
-Seasons come from [MyAnimeList](https://myanimelist.net), air times from [AniList](https://anilist.co).
+Seasons and titles come from [MyAnimeList](https://myanimelist.net), air times, cast, and staff from
+[AniList](https://anilist.co).
 
 ## Development
 
@@ -21,7 +23,8 @@ MAL_CLIENT_ID=...
 MAL_CLIENT_SECRET=...
 ```
 
-Without them login does not work, the server answers 503 on season pages, and the browser loads the list from AniList.
+Without them login does not work, the server answers 503 on season and title pages, and the browser loads seasons from
+AniList.
 
 | Command           | What it does                                             |
 | ----------------- | -------------------------------------------------------- |
@@ -37,7 +40,7 @@ Without them login does not work, the server answers 503 on season pages, and th
 ```
 src/
   pages/        Routes. Load data and set caching here, nothing else.
-  features/     One folder per feature (season, calendar, my-list, profile): components, logic, and tests together.
+  features/     One folder per feature (season, anime, calendar, my-list, profile): components, logic, and tests together.
   components/   Shared by features: layout, theme, account, my-list controls, and ui.
   layouts/      HTML shell, metadata, and fonts.
   lib/          Code without UI: AniList client, list state, dates, seasons, URL state, SEO.
@@ -53,6 +56,10 @@ Good to know:
   and the browser loads the season from AniList.
 - **AniList** is only called by the browser. It refuses requests from Cloudflare Workers, which a local run does not show.
   It allows 30 requests per minute per IP.
+- **Title pages** (`/anime/<MyAnimeList id>`) use one field that MyAnimeList does not document: `videos`. If it goes away,
+  the trailer from AniList takes its place. AniList does not know the MyAnimeList ids of voice actors and staff, so their
+  links search MyAnimeList by name.
+- **Links to other sites** use `src/components/ui/external-link.tsx`, which opens a new tab and says so.
 - **Login** has no database. The MyAnimeList tokens live in an encrypted cookie, sealed with a key made from
   `MAL_CLIENT_SECRET`. A new secret signs everyone out.
 - **Personal data** must never be rendered into a page, because the HTML is cached for everyone. The browser loads it from

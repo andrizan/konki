@@ -12,6 +12,8 @@ export async function fetchSeasonAnime(season: SeasonRef): Promise<Anime[]> {
       // The highest limit the API accepts. The largest seasons have about 330 titles.
       limit: '500',
       fields: FIELDS,
+      // Without this, MyAnimeList also hides well-known shows that are not adult titles. Those are filtered out later.
+      nsfw: 'true',
     },
   })
   const { data }: { data: { node: MalAnime }[] } = await response.json()

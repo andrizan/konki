@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { loginAgain } from '@/components/my-list/login-again'
 import { MyListProvider, useMyList } from '@/components/my-list/my-list-provider'
 import { Providers } from '@/components/providers'
+import { ExternalLink } from '@/components/ui/external-link'
 import { LoadError, Message } from '@/components/ui/message'
 import { Reveal } from '@/components/ui/reveal'
 import { SegmentedControl } from '@/components/ui/segmented-control'
@@ -91,9 +92,12 @@ function ProfileCharts({ search }: ProfileViewProps) {
       <>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p>
-            <a href={`https://myanimelist.net/profile/${encodeURIComponent(userName)}`} className={inlineLink}>
+            <ExternalLink
+              href={`https://myanimelist.net/profile/${encodeURIComponent(userName)}`}
+              className={inlineLink}
+            >
               {userName}
-            </a>{' '}
+            </ExternalLink>{' '}
             on MyAnimeList
           </p>
           <SegmentedControl

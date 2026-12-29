@@ -4,6 +4,7 @@ import {
   airTime,
   clock,
   dayKey,
+  formatDateRange,
   formatPartialDate,
   isDay,
   mondayOf,
@@ -69,4 +70,14 @@ test('only real dates are accepted', () => {
   expect(isDay('2026-12-28')).toBe(true)
   expect(isDay('2026-02-30')).toBe(false)
   expect(isDay('nonsense')).toBe(false)
+})
+
+const range = (from?: string, to?: string) => formatDateRange(parsePartialDate(from), parsePartialDate(to))
+
+test('a date range names a shared year once', () => {
+  expect(range('2026-10-02', '2026-12-18')).toBe('2 Oct to 18 Dec 2026')
+  expect(range('2009-04-05', '2010-07-04')).toBe('5 Apr 2009 to 4 Jul 2010')
+  expect(range('2026-10-02', '2026-10-02')).toBe('2 Oct 2026')
+  expect(range('1998')).toBe('1998')
+  expect(range('1998', '1998-12')).toBe('1998 to Dec 1998')
 })

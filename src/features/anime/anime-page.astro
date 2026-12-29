@@ -1,0 +1,67 @@
+---
+import { ExternalLink } from '@/components/ui/external-link'
+import { button, content, gutter } from '@/components/ui/styles'
+import Layout from '@/layouts/layout.astro'
+import { animePath, malUrl } from '@/lib/anime'
+import type { AnimeDetail } from '@/lib/anime-detail'
+import { currentSeason, parseSeason, seasonLabel, seasonPath } from '@/lib/season'
+import { breadcrumbJsonLd } from '@/lib/seo'
+
+import AnimeBand from './anime-band.astro'
+import { AnimeView } from './anime-view'
+import { describeAnime } from './describe'
+
+type Props = {
+  id: number
+  /** Null when the server could not reach MyAnimeList. */
+  anime: AnimeDetail | null
+}
+
+const { id, anime } = Astro.props
+const season = anime?.season ?? currentSeason()
+// Very old and far away seasons have no page.
+const listed = parseSeason(String(anime?.season?.year), anime?.season?.season)
+
+const jsonLd = anime
+  ? breadcrumbJsonLd(
+      new URL('/', Astro.site),
+      ...(listed ? [{ name: `${seasonLabel(listed)} anime`, url: new URL(seasonPath(listed), Astro.site) }] : []),
+      { name: anime.title, url: new URL(animePath(id), Astro.site) },
+    )
+  : undefined
+---
+
+<Layout
+  title={`${anime?.title ?? 'Anime'} | Konki`}
+  description={anime ? describeAnime(anime) : 'Details of one anime.'}
+  season={season.season}
+  image={season.season}
+  canonical={animePath(id)}
+  jsonLd={jsonLd}
+>
+  <link slot="head" rel="preconnect" href="https://cdn.myanimelist.net" />
+  <link slot="head" rel="preconnect" href="https://graphql.anilist.co" crossorigin />
+  <AnimeBand slot="band" season={season} listed={listed} anime={anime} />
+  <div class:list={['pt-7 pb-12', gutter]}>
+    <div class={content}>
+      {anime ? (
+        <AnimeView client:load anime={anime} season={listed} />
+      ) : (
+        <div class="flex flex-col items-start gap-5 py-6">
+          <p>MyAnimeList did not answer. It usually comes back within a few minutes.</p>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href={animePath(id)} class={button}>
+              Try again
+            </a>
+            <ExternalLink
+              href={malUrl(id)}
+              className="inline-flex min-h-control items-center underline underline-offset-3"
+            >
+              {'Open on MyAnimeList'}
+            </ExternalLink>
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</Layout>

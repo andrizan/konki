@@ -31,6 +31,9 @@ export const clock = (unix: number, zone: Zone) => at(unix, zone).format('HH:mm'
 export const airTime = (unix: number, zone: Zone) =>
   at(unix, zone).format(daysBetween(today(zone), dayKey(unix, zone)) < 7 ? 'ddd HH:mm' : 'ddd D MMM HH:mm')
 
+/** For example "Friday 1 Jan, 19:00". */
+export const longAirTime = (unix: number, zone: Zone) => at(unix, zone).format('dddd D MMM, HH:mm')
+
 /** For example "UTC+7", "UTC+5:30", or "UTC". */
 export function offsetLabel(zone: Zone): string {
   const minutes = now(zone).utcOffset()
@@ -75,4 +78,12 @@ export function formatPartialDate({ year, month, day }: PartialDate): string {
   if (!year) return 'TBA'
   if (!month) return String(year)
   return dayjs.utc(`${year}-${month}-${day ?? 1}`).format(day ? 'D MMM YYYY' : 'MMM YYYY')
+}
+
+/** For example "2 Oct to 18 Dec 2026". The year is written once when both dates share it. */
+export function formatDateRange(from: PartialDate, to: PartialDate): string {
+  const [start, end] = [formatPartialDate(from), formatPartialDate(to)]
+  if (!to.year || start === end) return start
+  const isSameYear = from.month !== null && from.year === to.year
+  return `${isSameYear ? start.replace(` ${from.year}`, '') : start} to ${end}`
 }

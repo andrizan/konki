@@ -30,6 +30,12 @@ export function setUrlParams(changes: Changes, mode: 'push' | 'replace') {
   window.dispatchEvent(new Event(CHANGE_EVENT))
 }
 
+type Click = { metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }
+
+/** False when the visitor wants a new tab, a new window, or a download, which the browser handles. */
+export const isPlainClick = ({ metaKey, ctrlKey, shiftKey, altKey }: Click) =>
+  !(metaKey || ctrlKey || shiftKey || altKey)
+
 /** The URL is the single source of truth, so links, reloads, and the back button all restore the same view. */
 export function useUrlParams(serverSearch: string): URLSearchParams {
   const search = useSyncExternalStore(

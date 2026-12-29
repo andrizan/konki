@@ -1,0 +1,15 @@
+import { expect, test } from 'vitest'
+
+import { malPersonUrl, malStaffUrl, parseAnimeId } from './anime'
+
+test('only plain ids count, so a title has one address', () => {
+  expect(parseAnimeId('61987')).toBe(61_987)
+  for (const value of ['0', '007', '1.5', '-1', 'abc', '12345678', '', undefined]) {
+    expect(parseAnimeId(value)).toBeNull()
+  }
+})
+
+test('people are linked by name', () => {
+  expect(malPersonUrl('Aoi Yuuki')).toBe('https://myanimelist.net/people.php?cat=person&q=Aoi+Yuuki')
+  expect(malStaffUrl(1)).toBe('https://myanimelist.net/anime/1/_/characters#staff')
+})

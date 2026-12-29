@@ -24,7 +24,8 @@ const { season } = currentSeason()
   <div class="-mt-px h-6 bg-band signed-in:hidden"></div>
   <div class:list={['pb-10 signed-in:hidden', gutter]}>
     <div class={content}>
-      <LoginPanel next={Astro.url.pathname} />
+      {/* The login route only accepts paths on this site. */}
+      <LoginPanel next={Astro.url.searchParams.get('next') ?? Astro.url.pathname} />
     </div>
   </div>
   <div class="hidden signed-in:block">
