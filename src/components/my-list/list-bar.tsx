@@ -1,22 +1,43 @@
 import { X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { button, primaryButton } from '@/components/ui/styles'
 
 import { loginAgain } from './login-again'
 import { useMyList } from './my-list-provider'
 
+/** Long enough to read the message and reach Undo. */
+const MESSAGE_MS = 10_000
+
 const keepOpen = (event: BeforeUnloadEvent) => event.preventDefault()
+
+/** A tap leaves `:hover` behind, so it only counts on devices with a mouse. */
+const isInUse = (bar: HTMLElement) =>
+  bar.matches(':focus-visible, :has(:focus-visible)') || (matchMedia('(hover: hover)').matches && bar.matches(':hover'))
 
 /**
  * Reports what happened to a change: saved, not saved, or logged out. It sticks to the bottom of the screen, so Undo is
- * in reach from every row of a long list.
+ * in reach from every row of a long list. Outcomes go away by themselves, problems stay until they are solved.
  */
 export function ListBar() {
   const { signedIn, state, store, isError, reload, undoRef } = useMyList()
   const barRef = useRef<HTMLDivElement>(null)
   const { notice, canUndo, failed, expired } = state
   const hasFailed = failed.length > 0
+  const hasProblem = expired || hasFailed || isError
+  const isOpen = hasProblem || canUndo || notice !== ''
+
+  const [hasOpened, setHasOpened] = useState(false)
+  if (isOpen && !hasOpened) setHasOpened(true)
+
+  // Every change is a new state, which starts the time again. While someone uses the bar, it stays for another round.
+  useEffect(() => {
+    if (hasProblem || state.notice === '') return undefined
+    const timer = setInterval(() => {
+      if (barRef.current && !isInUse(barRef.current)) store.dismiss()
+    }, MESSAGE_MS)
+    return () => clearInterval(timer)
+  }, [state, store, hasProblem])
 
   // Unsaved changes only exist on this page, so the browser asks before it closes.
   useEffect(() => {
@@ -93,7 +114,8 @@ export function ListBar() {
   }
 
   const problem = readProblem()
-  const isOpen = Boolean(problem) || canUndo || notice !== ''
+  // Once used, the bar keeps its place. Otherwise the page would jump when it closes at the end of a list.
+  const closed = hasOpened ? 'h-15.5 outline-none' : 'sr-only'
   return (
     <div
       ref={barRef}
@@ -102,7 +124,7 @@ export function ListBar() {
       className={
         isOpen
           ? 'sticky bottom-4 z-10 mx-auto flex w-fit max-w-full flex-wrap items-center justify-end gap-x-4 gap-y-2 rounded-control border border-mute bg-card py-2 pr-2 pl-4.5 shadow-lg'
-          : 'sr-only'
+          : closed
       }
     >
       {/* Both live regions stay on the page while empty. Screen readers miss regions that appear with their text. */}
