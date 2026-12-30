@@ -78,6 +78,12 @@
   --color-chart-spring: light-dark(#900a54, #c33379);
   --color-chart-summer: light-dark(#1c9972, #0ab384);
   --color-chart-fall: light-dark(#b5390a, #f66335);
+  /* List statuses. Every pair stays apart with red-green colour blindness, and all have 3:1 on a card. */
+  --color-chart-watching: light-dark(#25a27f, #158365);
+  --color-chart-plan_to_watch: light-dark(#915cde, #9946c6);
+  --color-chart-completed: light-dark(#275395, #659bd9);
+  --color-chart-on_hold: light-dark(#be7f00, #d88a03);
+  --color-chart-dropped: light-dark(#912b2e, #cd3124);
 }
 
 @layer base {

@@ -1,43 +1,21 @@
 import { BarChart as Bars, type BarSeriesOption } from 'echarts/charts'
-import {
-  GridComponent,
-  type GridComponentOption,
-  TooltipComponent,
-  type TooltipComponentOption,
-} from 'echarts/components'
+import { GridComponent, type GridComponentOption, type TooltipComponentOption } from 'echarts/components'
 import * as echarts from 'echarts/core'
-import { SVGRenderer } from 'echarts/renderers'
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, useCallback, useState } from 'react'
 
-import type { Row } from './stats'
+import { type Row, totalOf } from './stats'
+import { color, countTitles, line, toColor, TOOLTIP, toTooltip, useChart } from './use-chart'
 
-echarts.use([Bars, GridComponent, TooltipComponent, SVGRenderer])
+echarts.use([Bars, GridComponent])
 
 type Option = echarts.ComposeOption<BarSeriesOption | GridComponentOption | TooltipComponentOption>
-
-// The SVG renderer passes colours on as they are, so the charts follow the theme without drawing again.
-const color = (name: string) => `var(--color-${name})`
-const toColor = (name: Row['parts'][number]['color']) => color(name === 'ink' ? name : `chart-${name}`)
 
 const NARROW = 480
 const RADIUS = 4
 const text = { color: color('mute'), fontSize: 13 }
 
-const totalOf = ({ parts }: Row) => parts.reduce((sum, { count }) => sum + count, 0)
-
-export const countTitles = (count: number) => `${count} ${count === 1 ? 'title' : 'titles'}`
-
-/** Names come from MyAnimeList, so they are set as text and never as HTML. */
-function line(content: string, style: string) {
-  const element = document.createElement('div')
-  element.textContent = content
-  element.style.cssText = style
-  return element
-}
-
-function toTooltip(row: Row): HTMLElement {
-  const tip = document.createElement('div')
-  tip.append(line(countTitles(totalOf(row)), 'font-size:16px;font-weight:700'), line(row.name, ''))
+function toBarTooltip(row: Row): HTMLElement {
+  const tip = toTooltip(totalOf(row), row.name)
   if (row.parts.length > 1) {
     for (const part of row.parts.toReversed()) {
       const item = line(`${part.count} ${part.name}`, 'display:flex;align-items:center;gap:8px')
@@ -85,9 +63,9 @@ function toSeries(rows: Row[], isRanked: boolean): BarSeriesOption[] {
   }))
 }
 
-type Look = { isRanked: boolean; isNarrow: boolean; fontFamily: string }
+type Look = { isRanked: boolean; isNarrow: boolean }
 
-function toOption(rows: Row[], { isRanked, isNarrow, fontFamily }: Look): Option {
+function toOption(rows: Row[], { isRanked, isNarrow }: Look): Option {
   const hairline = { lineStyle: { color: color('line') } }
   const names = {
     type: 'category' as const,
@@ -109,9 +87,6 @@ function toOption(rows: Row[], { isRanked, isNarrow, fontFamily }: Look): Option
     axisLabel: text,
   }
   return {
-    // Movement on the site only comes from Motion.
-    animation: false,
-    textStyle: { fontFamily },
     grid: {
       top: isRanked ? 0 : 24,
       right: isRanked ? 36 : 0,
@@ -123,18 +98,12 @@ function toOption(rows: Row[], { isRanked, isNarrow, fontFamily }: Look): Option
     yAxis: isRanked ? { ...names, inverse: true } : counts,
     series: toSeries(rows, isRanked),
     tooltip: {
+      ...TOOLTIP,
       trigger: 'axis',
       axisPointer: { type: 'shadow', animation: false, shadowStyle: { color: color('line'), opacity: 0.45 } },
-      confine: true,
-      transitionDuration: 0,
-      backgroundColor: color('ink'),
-      borderWidth: 0,
-      borderRadius: 10,
-      padding: [10, 14],
-      textStyle: { color: color('bg'), fontSize: 14 },
       formatter: (params) => {
         const row = rows[(Array.isArray(params) ? params[0] : params)?.dataIndex ?? 0]
-        return row ? toTooltip(row) : ''
+        return row ? toBarTooltip(row) : ''
       },
     },
   }
@@ -149,31 +118,10 @@ type BarChartProps = {
 
 /** Bars that can also be read one by one with the arrow keys. */
 export default function BarChart({ title, rows, isRanked }: BarChartProps) {
-  const hostRef = useRef<HTMLDivElement>(null)
-  const chartRef = useRef<echarts.ECharts>(null)
+  const { hostRef, chartRef } = useChart(
+    useCallback((width) => toOption(rows, { isRanked, isNarrow: width < NARROW }), [rows, isRanked]),
+  )
   const [active, setActive] = useState<number | null>(null)
-
-  useEffect(() => {
-    const host = hostRef.current
-    if (!host) return undefined
-    const chart = echarts.init(host, null, { renderer: 'svg' })
-    chartRef.current = chart
-    const { fontFamily } = getComputedStyle(host)
-    const draw = () => {
-      chart.resize()
-      const isNarrow = chart.getWidth() < NARROW
-      chart.setOption(toOption(rows, { isRanked, isNarrow, fontFamily }), { notMerge: true })
-    }
-    const observer = new ResizeObserver(draw)
-    observer.observe(host)
-    // Labels are measured while drawing, which needs the real font.
-    document.fonts.addEventListener('loadingdone', draw)
-    return () => {
-      observer.disconnect()
-      document.fonts.removeEventListener('loadingdone', draw)
-      chart.dispose()
-    }
-  }, [rows, isRanked])
 
   function show(index: number | null) {
     const chart = chartRef.current

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import type { ListEntry } from '@/lib/list'
 
-import { compare, finishYears, profileOf } from './stats'
+import { compare, finishYears, profileOf, share } from './stats'
 
 const entry = (rest: Partial<ListEntry> = {}): ListEntry => ({
   malId: 1,
@@ -13,6 +13,7 @@ const entry = (rest: Partial<ListEntry> = {}): ListEntry => ({
   studios: ['OLM'],
   episodes: 12,
   minutes: 24,
+  format: 'TV',
   status: 'completed',
   score: 8,
   watched: 12,
@@ -24,8 +25,8 @@ const LIST = [
   entry(),
   entry({ genres: ['Action', 'Drama'], score: 6, finishedOn: '2026-01-15' }),
   entry({ genres: ['Drama'], studios: [], score: 0, finishedOn: '2024-05' }),
-  entry({ genres: ['Mystery'], finishedOn: '2024' }),
-  entry({ finishedOn: null }),
+  entry({ genres: ['Mystery'], format: 'Movie', finishedOn: '2024' }),
+  entry({ format: null, finishedOn: null }),
   entry({ status: 'watching', watched: 3, score: 10, finishedOn: null }),
 ]
 
@@ -33,7 +34,12 @@ const totals = (rows: { name: string; parts: { count: number }[] }[]) =>
   Object.fromEntries(rows.map(({ name, parts }) => [name, parts.reduce((sum, { count }) => sum + count, 0)]))
 
 test('years with a finished title are offered, newest first', () => {
-  expect(finishYears(LIST)).toEqual([2026, 2024])
+  expect(finishYears(LIST, 2026)).toEqual([2026, 2024])
+})
+
+test('this year is offered before anything is finished in it', () => {
+  expect(finishYears(LIST, 2027)).toEqual([2027, 2026, 2024])
+  expect(profileOf(LIST, 2027)).toMatchObject({ finished: 0, mean: null, genreRows: [] })
 })
 
 test('all time counts every title, also those without a finish date', () => {
@@ -77,6 +83,30 @@ test('genres and studios are ranked by finished titles', () => {
   expect(genreRows.map(({ name }) => name)).toEqual(['Action', 'Drama', 'Mystery'])
   expect(totals(studioRows)).toEqual({ OLM: 4 })
   expect(totals(scoreRows)).toMatchObject({ 'Score 6': 1, 'Score 8': 3, 'Score 10': 1, 'Score 1': 0 })
+})
+
+test('formats are ranked by finished titles, without the unknown ones', () => {
+  expect(totals(profileOf(LIST, 'all').formatRows)).toEqual({ TV: 3, Movie: 1 })
+  expect(totals(profileOf(LIST, 2026).formatRows)).toEqual({ TV: 2 })
+})
+
+test('the library is split by status, in the order of the list', () => {
+  const { statusRows } = profileOf(LIST, 'all')
+  expect(statusRows.map(({ name, parts }) => [name, parts[0]?.count])).toEqual([
+    ['Watching', 1],
+    ['Plan to watch', 0],
+    ['Completed', 5],
+    ['On hold', 0],
+    ['Dropped', 0],
+  ])
+})
+
+test('a share never rounds a title away', () => {
+  expect(share(1, 3)).toBe('33%')
+  expect(share(1, 500)).toBe('<1%')
+  expect(share(499, 500)).toBe('>99%')
+  expect(share(0, 500)).toBe('0%')
+  expect(share(5, 5)).toBe('100%')
 })
 
 test('an empty list has no charts and no mean', () => {

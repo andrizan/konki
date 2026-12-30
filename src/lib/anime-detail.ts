@@ -10,7 +10,6 @@ export type RelatedAnime = ListTitle & {
   malId: number
   /** How it relates to the title of the page, for example "Sequel". */
   relation: string
-  format: string | null
   season: string | null
 }
 
@@ -19,7 +18,6 @@ export type AnimeDetail = ListTitle & {
   malId: number
   englishTitle: string | null
   season: SeasonRef | null
-  format: Anime['format']
   source: Anime['source']
   /** The same studios as in `studios`, with the ids of their pages on MyAnimeList. */
   studioPages: { id: number; name: string }[]

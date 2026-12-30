@@ -16,7 +16,10 @@ export type ListStatus = (typeof LIST_STATUSES)[number]['id']
 export const statusName = (status: ListStatus) => LIST_STATUSES.find(({ id }) => id === status)?.name ?? status
 
 /** What the list needs to know about a title. */
-export type ListTitle = Pick<Anime, 'title' | 'nativeTitle' | 'cover' | 'genres' | 'studios' | 'episodes' | 'minutes'>
+export type ListTitle = Pick<
+  Anime,
+  'title' | 'nativeTitle' | 'cover' | 'genres' | 'studios' | 'format' | 'episodes' | 'minutes'
+>
 
 /** One title on a MyAnimeList list, with what the person set on it. */
 export type ListEntry = ListTitle & {
@@ -52,6 +55,7 @@ export const toPlanned = (malId: number, anime: ListTitle): ListEntry => ({
   cover: anime.cover,
   genres: anime.genres,
   studios: anime.studios,
+  format: anime.format,
   episodes: anime.episodes,
   minutes: anime.minutes,
   status: 'plan_to_watch',

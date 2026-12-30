@@ -6,7 +6,7 @@ import { seasonLabel, type SeasonRef } from '@/lib/season'
 import { FIELDS, isAdult, type MalAnime, type MalTitle, SKIPPED_TYPES, toTitle } from './to-anime'
 
 type MalRelated = {
-  node: MalTitle & { media_type: string; start_season?: SeasonRef; rating?: string }
+  node: MalTitle & { start_season?: SeasonRef; rating?: string }
   relation_type: string
   relation_type_formatted: string
 }
@@ -81,7 +81,6 @@ const toRelated = (related: MalRelated[] = []): RelatedAnime[] =>
     .map(({ node, relation_type_formatted }) => ({
       ...toTitle(node),
       relation: relation_type_formatted,
-      format: enumLabel(node.media_type),
       season: node.start_season ? seasonLabel(node.start_season) : null,
     }))
 
@@ -96,7 +95,6 @@ export function toDetail(anime: MalDetail): AnimeDetail {
     ...toTitle(anime),
     englishTitle: english && english !== anime.title ? english : null,
     season: anime.start_season ?? null,
-    format: enumLabel(anime.media_type),
     source: enumLabel(anime.source),
     studioPages: (anime.studios ?? []).map(({ id, name }) => ({ id, name })),
     rating: RATINGS[anime.rating ?? ''] ?? null,

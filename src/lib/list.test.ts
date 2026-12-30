@@ -11,6 +11,7 @@ const entry = (rest: Partial<ListEntry> = {}): ListEntry => ({
   cover: { color: null },
   genres: [],
   studios: [],
+  format: 'TV',
   episodes: 12,
   minutes: 24,
   status: 'watching',

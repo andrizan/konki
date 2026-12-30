@@ -1,10 +1,10 @@
 import { formatDay, parsePartialDate } from '@/lib/date'
-import type { ListEntry } from '@/lib/list'
+import { LIST_STATUSES, type ListEntry, type ListStatus } from '@/lib/list'
 import { SEASONS, type SeasonId, seasonInfo, seasonOfMonth } from '@/lib/season'
 
 export type Period = 'all' | number
 
-export type Part = { name: string; color: SeasonId | 'ink'; count: number }
+export type Part = { name: string; color: SeasonId | ListStatus | 'ink'; count: number }
 
 /** One bar of a chart and one row of its table. `tiny` is the label for narrow screens. */
 export type Row = { name: string; short: string; tiny: string; parts: Part[] }
@@ -14,9 +14,12 @@ export type Profile = {
   episodes: number
   days: number
   mean: number | null
+  /** The scope split by status. For a year that is always Completed, so only the whole list has a use for it. */
+  statusRows: Row[]
   finishedRows: Row[]
   /** Finished titles that `finishedRows` leaves out, because their finish date is missing or incomplete. */
   undated: number
+  formatRows: Row[]
   scoreRows: Row[]
   genreRows: Row[]
   studioRows: Row[]
@@ -29,12 +32,14 @@ const MONTHS = Array.from({ length: 12 }, (_, index) => index)
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
 
+export const totalOf = ({ parts }: Pick<Row, 'parts'>) => sum(parts.map(({ count }) => count))
+
 const finishOf = ({ status, finishedOn }: ListEntry) =>
   status === 'completed' && finishedOn ? parsePartialDate(finishedOn) : null
 
-/** Years with at least one finished title, newest first. */
-export function finishYears(entries: ListEntry[]): number[] {
-  const years = new Set(entries.map((entry) => finishOf(entry)?.year ?? null))
+/** This year and every other one with a finished title, newest first. */
+export function finishYears(entries: ListEntry[], thisYear: number): number[] {
+  const years = new Set([thisYear, ...entries.map((entry) => finishOf(entry)?.year ?? null)])
   return [...years].filter((year) => year !== null).toSorted((a, b) => b - a)
 }
 
@@ -80,11 +85,11 @@ function yearRows(finishes: Finish[]): Row[] {
   })
 }
 
-const plainRow = (name: string, count: number, short = name): Row => ({
+const plainRow = (name: string, count: number, short = name, color: Part['color'] = 'ink'): Row => ({
   name,
   short,
   tiny: short,
-  parts: [{ name: 'Titles', color: 'ink', count }],
+  parts: [{ name: 'Titles', color, count }],
 })
 
 function rank(names: string[]): Row[] {
@@ -110,14 +115,26 @@ export function profileOf(entries: ListEntry[], period: Period): Profile {
     episodes: sum(scope.map(({ watched }) => watched)),
     days: sum(scope.map(({ watched, minutes }) => watched * (minutes ?? 0))) / MINUTES_PER_DAY,
     mean: scores.length > 0 ? sum(scores) / scores.length : null,
+    statusRows: LIST_STATUSES.map(({ id, name }) =>
+      plainRow(name, scope.filter(({ status }) => status === id).length, name, id),
+    ),
     finishedRows: period === 'all' ? yearRows(finishes) : monthRows(finishes, period),
     undated: finished.length - finishes.length,
+    formatRows: rank(finished.flatMap(({ format }) => format ?? [])),
     scoreRows: SCORES.map((score) =>
       plainRow(`Score ${score}`, scores.filter((value) => value === score).length, String(score)),
     ),
     genreRows: rank(finished.flatMap(({ genres }) => genres)),
     studioRows: rank(finished.flatMap(({ studios }) => studios)),
   }
+}
+
+/** A part of the whole in percent. Rounding never makes a title disappear, or a part look like everything. */
+export function share(count: number, total: number): string {
+  const percent = (count / total) * 100
+  if (percent > 0 && percent < 1) return '<1%'
+  if (percent > 99 && percent < 100) return '>99%'
+  return `${Math.round(percent)}%`
 }
 
 type CompareOptions = { digits?: number; more?: string; fewer?: string }

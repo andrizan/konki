@@ -16,7 +16,7 @@ const at = (unix: number, zone: Zone): Dayjs => (zone === 'utc' ? dayjs.unix(uni
 
 const now = (zone: Zone): Dayjs => (zone === 'utc' ? dayjs.utc() : dayjs())
 
-export const currentYear = () => now('utc').year()
+export const currentYear = (zone: Zone = 'utc') => now(zone).year()
 
 /** Zero-based: January is 0. */
 export const currentMonth = () => now('utc').month()

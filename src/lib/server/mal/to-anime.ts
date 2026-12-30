@@ -10,6 +10,7 @@ export type MalTitle = {
   main_picture?: { medium: string; large: string }
   alternative_titles?: { en?: string; ja?: string; synonyms?: string[] }
   genres?: { name: string }[]
+  media_type: string
   num_episodes: number
   average_episode_duration?: number
   studios?: { name: string }[]
@@ -18,7 +19,6 @@ export type MalTitle = {
 export type MalAnime = MalTitle & {
   start_date?: string
   start_season?: SeasonRef
-  media_type: string
   status: string
   source?: string
   rating?: string
@@ -48,6 +48,7 @@ export function toTitle(anime: MalTitle) {
     nativeTitle: native && native !== anime.title ? native : null,
     cover: toCover(anime.main_picture),
     genres: (anime.genres ?? []).map(({ name }) => name),
+    format: enumLabel(anime.media_type),
     // MyAnimeList sends 0 when the number is not known yet.
     episodes: anime.num_episodes || null,
     minutes: Math.round((anime.average_episode_duration ?? 0) / 60) || null,
@@ -61,7 +62,6 @@ function toAnime(anime: MalAnime): Anime {
     ...toTitle(anime),
     id: anime.id,
     anilistId: null,
-    format: enumLabel(anime.media_type),
     source: enumLabel(anime.source),
     release: formatPartialDate(startDate),
     releaseOrder: partialDateOrder(startDate),

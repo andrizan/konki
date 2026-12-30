@@ -9,6 +9,7 @@ import { Reveal } from '@/components/ui/reveal'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Skeleton } from '@/components/ui/skeleton'
 import { content, gutter, inlineLink } from '@/components/ui/styles'
+import { currentYear } from '@/lib/date'
 import { setUrlParams, useUrlParams } from '@/lib/use-url-params'
 
 import { ChartCard, type ChartView } from './chart-card'
@@ -40,6 +41,8 @@ function toFigures(profile: Profile, period: Period, before: Profile | null) {
   ]
 }
 
+const countOf = (count: number) => `${number.format(count)} ${count === 1 ? 'title' : 'titles'}`
+
 const undatedNote = (count: number) =>
   count > 0 ? ` ${count} without a finish month on MyAnimeList ${count === 1 ? 'is' : 'are'} not in this chart.` : ''
 
@@ -54,7 +57,9 @@ function ProfileCharts({ search }: ProfileViewProps) {
   const view: ChartView = params.get('view') === 'tables' ? 'tables' : 'charts'
 
   const entries = useMemo(() => [...state.entries.values()], [state.entries])
-  const years = useMemo(() => finishYears(entries), [entries])
+  const thisYear = currentYear('device')
+  const isLoaded = userName !== null
+  const years = useMemo(() => (isLoaded ? finishYears(entries, thisYear) : []), [entries, isLoaded, thisYear])
   const period: Period = years.find((year) => String(year) === params.get('year')) ?? 'all'
 
   const profile = useMemo(() => profileOf(entries, period), [entries, period])
@@ -87,6 +92,8 @@ function ProfileCharts({ search }: ProfileViewProps) {
       )
     }
     const isAll = period === 'all'
+    // Three in a row, or two when the status is not there to fill the row above.
+    const small = isAll ? '@5xl:col-span-2' : '@5xl:col-span-3'
     const scored = profile.scoreRows.reduce((sum, { parts }) => sum + (parts[0]?.count ?? 0), 0)
     return (
       <>
@@ -117,7 +124,7 @@ function ProfileCharts({ search }: ProfileViewProps) {
               </div>
             ))}
           </dl>
-          <div className="grid gap-5 @wide:grid-cols-2 @5xl:grid-cols-3">
+          <div className="grid gap-5 @wide:grid-cols-2 @5xl:grid-cols-6">
             <ChartCard
               title="Titles finished"
               note={`${isAll ? 'By year, split by the season you finished them in.' : 'By month, coloured by season.'}${undatedNote(profile.undated)}`}
@@ -126,13 +133,34 @@ function ProfileCharts({ search }: ProfileViewProps) {
               view={view}
               className="col-span-full"
             />
+            {/* A year only has what was finished in it, so there is nothing to split. */}
+            {isAll && (
+              <ChartCard
+                title="Library status"
+                note={`Your whole list, ${countOf(entries.length)}.`}
+                axis="Status"
+                rows={profile.statusRows}
+                view={view}
+                shape="pie"
+                className="@wide:col-span-full @5xl:col-span-3"
+              />
+            )}
+            <ChartCard
+              title="Formats"
+              note="Finished titles."
+              axis="Format"
+              rows={profile.formatRows}
+              view={view}
+              shape="ranked"
+              className="@5xl:col-span-3"
+            />
             <ChartCard
               title="Your scores"
               note={`${number.format(scored)} scored ${scored === 1 ? 'title' : 'titles'}, from 1 to 10`}
               axis="Score"
               rows={profile.scoreRows}
               view={view}
-              className="@wide:@max-5xl:col-span-full"
+              className={small}
             />
             <ChartCard
               title="Genres"
@@ -140,7 +168,8 @@ function ProfileCharts({ search }: ProfileViewProps) {
               axis="Genre"
               rows={profile.genreRows}
               view={view}
-              isRanked
+              shape="ranked"
+              className={small}
             />
             <ChartCard
               title="Studios"
@@ -148,7 +177,8 @@ function ProfileCharts({ search }: ProfileViewProps) {
               axis="Studio"
               rows={profile.studioRows}
               view={view}
-              isRanked
+              shape="ranked"
+              className={small}
             />
           </div>
         </Reveal>
@@ -164,6 +194,7 @@ function ProfileCharts({ search }: ProfileViewProps) {
           <PeriodTabs
             periods={periods}
             selected={period}
+            thisYear={thisYear}
             onSelect={(next) => setUrlParams({ year: next === 'all' ? null : next }, 'replace')}
           />
         </div>

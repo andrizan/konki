@@ -4,7 +4,7 @@ import { mal } from './client'
 import { type MalListItem, type MalListStatus, toEntry, toRestore } from './to-entry'
 
 const LIST_FIELDS =
-  'list_status{start_date,finish_date},alternative_titles,num_episodes,average_episode_duration,genres,studios'
+  'list_status{start_date,finish_date},alternative_titles,media_type,num_episodes,average_episode_duration,genres,studios'
 const RESTORE_FIELDS = 'my_list_status{start_date,finish_date,priority,num_times_rewatched,rewatch_value,tags,comments}'
 
 const PAGE_SIZE = 1000
