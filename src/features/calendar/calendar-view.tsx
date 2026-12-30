@@ -16,6 +16,7 @@ import { searchWith, setUrlParams, useUrlParams } from '@/lib/use-url-params'
 
 import { DayColumn } from './day-column'
 import { DayTabs } from './day-tabs'
+import { fetchMissingMalIds } from './mal-ids'
 import { groupByDay } from './week'
 
 type CalendarViewProps = {
@@ -49,8 +50,17 @@ function CalendarWeek({ week, serverToday, search }: CalendarViewProps) {
     queryFn: ({ signal }) => fetchAiringWeek(monday, signal),
   })
 
+  // Titles without an id link to AniList until the browser has looked them up.
+  const { data: malIds } = useQuery({
+    queryKey: ['missing-mal-ids', monday],
+    queryFn: ({ signal }) => fetchMissingMalIds(data ?? NO_AIRINGS, signal),
+    enabled: data?.some(({ malId }) => malId === null) ?? false,
+  })
+
   const [picked, setPicked] = useState<string | null>(null)
-  const airings = (data ?? NO_AIRINGS).filter(({ malId }) => !onlyMine || isFollowed(state.entries.get(malId ?? 0)))
+  const airings = (data ?? NO_AIRINGS)
+    .map((airing) => ({ ...airing, malId: airing.malId ?? malIds?.get(airing.anilistId) ?? null }))
+    .filter(({ malId }) => !onlyMine || isFollowed(state.entries.get(malId ?? 0)))
   const days = groupByDay(airings, monday, zone)
   const fallback = days.some(({ key }) => key === currentDay) ? currentDay : monday
   const selected = picked ?? fallback

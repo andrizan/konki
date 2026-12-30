@@ -8,6 +8,8 @@ const airing = (airsAt: number, rest: Partial<Airing> = {}): Airing => ({
   anilistId: airsAt,
   malId: null,
   title: 'Title',
+  nativeTitle: null,
+  season: null,
   cover: { color: null },
   airsAt,
   firstEpisode: 3,

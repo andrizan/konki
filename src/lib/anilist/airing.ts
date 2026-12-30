@@ -1,5 +1,6 @@
 import type { Cover } from '@/lib/anime'
-import { addDays, startOfDay } from '@/lib/date'
+import { addDays, type PartialDate, startOfDay } from '@/lib/date'
+import { type SeasonRef, seasonOfMonth } from '@/lib/season'
 
 import { anilist, pages } from './client'
 import { COVER_FIELDS, type CoverImage, toCover } from './cover'
@@ -8,6 +9,9 @@ export type Airing = {
   anilistId: number
   malId: number | null
   title: string
+  nativeTitle: string | null
+  /** The season it started in. */
+  season: SeasonRef | null
   cover: Cover
   airsAt: number
   /** First and last episode released together. Equal when there is only one. */
@@ -24,7 +28,8 @@ export type AiringSchedule = {
     idMal: number | null
     isAdult: boolean
     episodes: number | null
-    title: { romaji: string }
+    title: { romaji: string; native: string | null }
+    startDate: Pick<PartialDate, 'year' | 'month'>
     coverImage: CoverImage
   }
 }
@@ -37,8 +42,12 @@ const QUERY = `query ($from: Int, $to: Int) {
 fragment airing on AiringSchedule {
   airingAt
   episode
-  media { id idMal isAdult episodes title { romaji } ${COVER_FIELDS} }
+  media { id idMal isAdult episodes title { romaji native } startDate { year month } ${COVER_FIELDS} }
 }`
+
+/** MyAnimeList goes by the start date, while AniList counts most shows from December as winter. */
+const seasonOf = ({ year, month }: AiringSchedule['media']['startDate']): SeasonRef | null =>
+  year && month ? { year, season: seasonOfMonth(month - 1) } : null
 
 /** Merges episodes released at the same moment, such as a full season dropped on a streaming service. */
 export function toAirings(schedules: AiringSchedule[]): Airing[] {
@@ -56,6 +65,8 @@ export function toAirings(schedules: AiringSchedule[]): Airing[] {
       anilistId: media.id,
       malId: media.idMal,
       title: media.title.romaji,
+      nativeTitle: media.title.native,
+      season: seasonOf(media.startDate),
       cover: toCover(media.coverImage),
       airsAt: airingAt,
       firstEpisode: episode,

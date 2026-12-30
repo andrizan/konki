@@ -66,6 +66,8 @@ Good to know:
   and the browser loads the season from AniList.
 - **AniList** is only called by the browser. It refuses requests from Cloudflare Workers, which a local run does not show.
   It allows 30 requests per minute per IP.
+- **The calendar** comes from AniList, which often adds the MyAnimeList id of a title weeks late. The browser finds the
+  missing ones by name in `/api/season/<year>/<season>`. Titles that MyAnimeList does not have link to AniList.
 - **Title pages** (`/anime/<MyAnimeList id>`) use one field that MyAnimeList does not document: `videos`. If it goes away,
   the trailer from AniList takes its place. AniList does not know the MyAnimeList ids of characters, voice actors, and
   staff, so their links search MyAnimeList by name.
